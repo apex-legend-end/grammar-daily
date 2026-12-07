@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://apex-legend-end.github.io/grammar-daily/sitemap.xml

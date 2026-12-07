@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grammar Daily: study app</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22lg%22%20x1=%226%22%20y1=%222%22%20x2=%2242%22%20y2=%2246%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%234C6BFF%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%231C35D6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2213%22%20fill=%22url%28%23lg%29%22/%3E%3Cpath%20d=%22M24%2014.8C20.2%2012.2%2015.2%2012%2011%2013.4V31.6C15.2%2030.2%2020.2%2030.4%2024%2033Z%22%20fill=%22%23fff%22/%3E%3Cpath%20d=%22M24%2014.8C27.8%2012.2%2032.8%2012%2037%2013.4V31.6C32.8%2030.2%2027.8%2030.4%2024%2033Z%22%20fill=%22%23fff%22%20fill-opacity=%22.86%22/%3E%3Cpath%20d=%22M14.5%2019.6C17%2018.9%2019.5%2019%2021.2%2019.7M14.5%2024.2C17%2023.5%2019.5%2023.6%2021.2%2024.3%22%20stroke=%22%233A57F0%22%20stroke-width=%221.7%22%20stroke-linecap=%22round%22%20fill=%22none%22%20opacity=%22.5%22/%3E%3Cpath%20d=%22M12.5%2039.3C19%2037.2%2028%2037.2%2035.5%2038.9%22%20stroke=%22%23FFB400%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%3C/svg%3E">
@@ -19,7 +20,7 @@
 <style>
 /* Plan: a cool-paper workbook. Cobalt for actions, amber marker for key words, teal for the learner's own words. Sidebar of units, one working column. */
 /* Direction: a student's notebook. Navy ink, a cobalt pen, an amber highlighter, ruled paper. Colour per section, index-card flashcards. */
-:root{--bg:#F3F5F9;--surface:#FFFFFF;--surface2:#E9EDF5;--ink:#0F1A2E;--muted:#55607A;--line:#D9DFEB;--accent:#2F4BFF;--on-accent:#FFFFFF;--accent-soft:#E4E9FF;--mark:#F2A100;--mine:#0B8F80;--good:#12864F;--good-soft:#DCF3E6;--warn:#9A6200;--warn-soft:#FFEFCF;--bad:#C93428;--bad-soft:#FCE4E1;
+:root{--bg:#F3F5F9;--surface:#FFFFFF;--surface2:#E9EDF5;--ink:#0F1A2E;--muted:#55607A;--line:#D9DFEB;--accent:#2F4BFF;--on-accent:#FFFFFF;--accent-soft:#E4E9FF;--mark:#F2A100;--mine:#0B8F80;--good:#0E7242;--good-soft:#DCF3E6;--warn:#9A6200;--warn-soft:#FFEFCF;--bad:#B82C21;--bad-soft:#FCE4E1;
 --hero1:#0E1A44;--hero2:#1D34B8;--hero-mute:rgba(255,255,255,.8);--hero-mark:#FFC24A;--hero-ok:#6FE0A0;--hero-track:rgba(255,255,255,.18);--hero-rule:rgba(255,255,255,.055);
 --shadow:0 1px 2px rgba(15,26,46,.05),0 10px 28px -12px rgba(15,26,46,.14);--shadow-up:0 2px 4px rgba(15,26,46,.06),0 18px 36px -14px rgba(15,26,46,.24);
 --glow1:rgba(47,75,255,.08);--glow2:rgba(242,161,0,.09);--card-line:rgba(47,75,255,.09);--card-red:rgba(201,52,40,.30);
@@ -283,7 +284,7 @@ main{background-image:radial-gradient(760px 380px at 88% -90px,var(--glow1),tran
       <button id="underBtn" class="chip" aria-pressed="true" title="Underline the key words in each lesson">Underline key words</button>
       <button id="rateBtn" class="chip" title="Change how fast words are read aloud">Voice speed 1x</button>
       <button id="trBtn" class="chip" aria-haspopup="dialog" title="Translate a word or sentence between English and Russian">Translate</button>
-      <a href="#calendar" class="goal" id="goal" aria-label="Study time today">
+      <a href="#calendar" class="goal" id="goal" aria-label="0 / 20 min, study time today">
         <svg class="ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="bg" cx="16" cy="16" r="12"/><circle class="fg" id="goalFg" cx="16" cy="16" r="12" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg>
         <span id="goalTxt">0 / 20 min</span>
       </a>
@@ -315,7 +316,7 @@ function rich(s){return String(s).split(/(\[[^\]]+\])/).map(p=>(p[0]==='['&&p.sl
 function speakable(s){return String(s).replace(/\[|\]/g,'').replace(/_{3,}/g,' blank ').replace(/\s*→\s*/g,' to ').replace(/\s\/\s/g,' or ').replace(/\s+/g,' ').trim();}
 function lbl(t){t=speakable(t);if(t.length<=48)return t;const c=t.slice(0,48),k=c.lastIndexOf(' ');return c.slice(0,k>20?k:48)+'…';}
 function spk(text,extra){return '<button class="spk" data-say="'+esc(speakable(text))+'" aria-label="'+esc('Listen: '+lbl(text))+'"'+(extra||'')+'>'+IC.spk+'</button>';}
-function slowBtn(text){return '<button class="spk slow" data-say="'+esc(speakable(text))+'" data-slow="1" aria-label="'+esc('Listen slowly: '+lbl(text))+'">Slow</button>';}
+function slowBtn(text){return '<button class="spk slow" data-say="'+esc(speakable(text))+'" data-slow="1" aria-label="'+esc('Slow: '+lbl(text))+'">Slow</button>';}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2800);}
 
 /* ---------- data ---------- */
@@ -442,7 +443,7 @@ let lastAct=Date.now();
 function updateGoal(){
   const r=todayRec(),g=(r.g||P.goal)*60,f=Math.min(1,r.s/g);
   $('#goalFg').style.strokeDashoffset=String(75.4*(1-f));
-  $('#goalTxt').textContent=Math.floor(r.s/60)+' / '+(r.g||P.goal)+' min';
+  $('#goalTxt').textContent=Math.floor(r.s/60)+' / '+(r.g||P.goal)+' min';$('#goal').setAttribute('aria-label',$('#goalTxt').textContent+', study time today');
   $('#goal').classList.toggle('done',r.s>=g);
   const nd=$('#nudge');if(nd){if(r.s>=g)nd.remove();else{const m=$('#nudgeMsg');if(m)m.textContent=nudgeText();}}
   const big=$('#ringbig');
@@ -579,7 +580,7 @@ function calGrid(y,m,mini){
     if(k>tk)cls+=' future';else if(s>=g*60)cls+=' met';else if(k===tk)cls+=' ';else if(k>=P.start)cls+=s>0?' part':' miss';else cls+=' pre';
     if(k===tk)cls+=' today';if(!mini&&k===S.selDay)cls+=' sel';
     const lab=(k>tk||(k<P.start&&!s))?'':(s>0&&mins===0?'&lt;1m':mins+'m');
-    h+='<button class="'+cls+'" data-day="'+k+'" aria-label="'+k+', '+mins+' minutes">'+d+'<span class="mm">'+lab+'</span></button>';
+    h+='<button class="'+cls+'" data-day="'+k+'" aria-label="'+d+(lab?' '+lab:'')+', '+k+', '+mins+' minutes">'+d+'<span class="mm">'+lab+'</span></button>';
   }
   return '<div class="cal'+(mini?'':'')+'">'+h+'</div>';
 }
