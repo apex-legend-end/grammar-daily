@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar Daily: learn English grammar in 20 minutes a day</title>
+<meta name="description" content="Short English grammar lessons, smart flashcards, irregular verbs and read-aloud texts. Free, works offline on your iPhone, no account needed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grammar Daily: learn English grammar in 20 minutes a day">
+<meta property="og:description" content="Short lessons, smart flashcards, irregular verbs and read-aloud texts. Free, works offline, no account needed.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0E1A44">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grammar Daily">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--surface2:#E9EDF5;--ink:#0F1A2E;--muted:#55607A;--line:#D9DFEB;--accent:#2F4BFF;--on-accent:#fff;--accent-soft:#E4E9FF;--mark:#F2A100;--good:#12864F;--good-soft:#DCF3E6;
+--display:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,"Segoe UI",sans-serif;--r:18px;
+--shadow:0 1px 2px rgba(15,26,46,.05),0 10px 28px -12px rgba(15,26,46,.14)}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1220;--surface:#151C2E;--surface2:#1E2740;--ink:#E8ECF6;--muted:#9AA5BE;--line:#2A3552;--accent:#8796FF;--on-accent:#0D1220;--accent-soft:#222C55;--mark:#FFC24A;--good:#58D08F;--good-soft:#173A2A;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -12px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--body);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:50}.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* header */
+.nav{display:flex;align-items:center;gap:18px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 21px var(--display)}
+.brand img{width:36px;height:36px}
+.brand .d{background:linear-gradient(transparent 80%,var(--mark) 80% 92%,transparent 92%)}
+.nav ul{display:flex;gap:6px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{display:block;text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:700;font-size:16px;color:var(--muted)}
+.nav ul a:hover{background:var(--surface2);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font:700 17px var(--body);text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -8px var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+.btn.light{background:#fff;color:#0E1A44}.btn.light:hover{background:#F3F5F9}
+.btn.ghost{border-color:rgba(255,255,255,.45);color:#fff}.btn.ghost:hover{background:rgba(255,255,255,.12)}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#0E1A44,#1D34B8);color:#fff;position:relative;overflow:hidden;border-radius:0 0 36px 36px}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 35px,rgba(255,255,255,.055) 35px 36px);pointer-events:none}
+.hero .nav ul a{color:rgba(255,255,255,.8)}.hero .nav ul a:hover{background:rgba(255,255,255,.12);color:#fff}
+.hero .nav ul a.btn.light{display:inline-flex;align-items:center;justify-content:center;min-height:40px;color:#0E1A44;background:#fff;padding:0 16px;white-space:nowrap}.hero .nav ul a.btn.light:hover{background:#F3F5F9;color:#0E1A44}
+.brand{white-space:nowrap}
+.hero .brand .d{background:linear-gradient(transparent 80%,#FFC24A 80% 92%,transparent 92%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:36px 0 76px;position:relative}
+.eyebrow{font:700 13px var(--body);letter-spacing:.09em;text-transform:uppercase;color:#FFC24A}
+.hero h1{font-size:clamp(38px,6vw,66px);margin:14px 0 18px;letter-spacing:-.02em}
+.hl{background:linear-gradient(transparent 62%,rgba(255,194,74,.9) 62% 90%,transparent 90%);padding:0 4px}
+.lead{font-size:20px;color:rgba(255,255,255,.86);max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 22px}
+.facts{display:flex;gap:10px 22px;flex-wrap:wrap;padding:0;margin:0;list-style:none;color:rgba(255,255,255,.78);font-size:15px}
+.facts b{color:#fff;font-family:var(--display);font-size:20px;margin-right:4px}
+
+/* mock card */
+.mock{position:relative;display:grid;gap:16px;justify-items:center}
+.card{width:min(380px,100%);background:#FFFDF7;color:#0F1A2E;border-radius:20px;padding:26px 26px 22px;box-shadow:0 30px 60px -24px rgba(0,0,0,.55);transform:rotate(-2deg);
+background-image:repeating-linear-gradient(transparent 0 31px,#DCE3F2 31px 32px);background-position:0 54px}
+.card .tag{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#55607A;display:flex;justify-content:space-between;align-items:center}
+.card .q{font:800 30px/1.25 var(--display);margin:26px 0 8px}
+.card .q i{display:inline-block;min-width:96px;border-bottom:3px solid #2F4BFF;margin:0 4px;vertical-align:baseline}
+.card .hint{color:#55607A;font-size:16px}
+.card .ans{margin-top:22px;display:flex;align-items:center;gap:10px;font:800 24px var(--display)}
+.card .ans u{text-decoration:none;background:linear-gradient(transparent 60%,#F2A100 60% 92%,transparent 92%)}
+.spkb{width:40px;height:40px;border-radius:50%;background:#E4E9FF;color:#2F4BFF;display:grid;place-items:center}
+.ring{width:150px;height:150px;position:absolute;right:-6px;bottom:-34px;transform:rotate(4deg);filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.ring .b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font:800 36px/1 var(--display)}.ring small{display:block;font:400 14px var(--body);color:rgba(255,255,255,.8)}
+.chipn{position:absolute;left:-8px;bottom:-26px;background:#fff;color:#0F1A2E;border-radius:999px;padding:8px 16px;font:700 15px var(--body);box-shadow:0 14px 24px -12px rgba(0,0,0,.5);transform:rotate(-3deg)}
+
+/* sections */
+section.s{padding:84px 0 0}
+.head{max-width:44rem;margin-bottom:34px}
+.head h2{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.015em}
+.head p{color:var(--muted);margin-top:12px;font-size:19px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.f .ic{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:14px}
+.f h3{font-size:22px;margin-bottom:8px}.f p{color:var(--muted);font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;position:relative;box-shadow:var(--shadow)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:22px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:800 18px var(--display)}
+.step h3{font-size:22px;margin:8px 0}.step p{color:var(--muted);font-size:17px}
+.lv{margin-top:26px}.lv h3{font-size:22px;display:flex;gap:10px;align-items:baseline;margin-bottom:12px}.lv h3 small{font:400 16px var(--body);color:var(--muted)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.m{background:var(--surface);border:1px solid var(--line);border-top:4px solid hsl(var(--h) 65% 50%);border-radius:14px;padding:16px 18px}
+.m h4{margin:0 0 4px;font:800 18px/1.2 var(--display)}.m p{color:var(--muted);font-size:15px;line-height:1.45}.m small{display:block;margin-top:8px;font-size:13px;font-weight:700;color:hsl(var(--h) 55% 38%)}
+@media (prefers-color-scheme:dark){.m small{color:hsl(var(--h) 80% 72%)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
+.panel ol{margin:0;padding-left:24px;display:grid;gap:10px}
+.note{color:var(--muted);font-size:16px;margin-top:14px}
+.faq{display:grid;gap:10px;max-width:50rem}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+summary{cursor:pointer;font:700 19px var(--body);padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 24px/1 var(--display);color:var(--accent)}details[open] summary::after{content:"\2212"}
+details p{color:var(--muted);padding:0 0 16px}
+.final{margin-top:90px;background:linear-gradient(160deg,#0E1A44,#1D34B8);color:#fff;border-radius:28px;padding:54px 28px;text-align:center}
+.final h2{font-size:clamp(30px,4.4vw,46px)}.final p{color:rgba(255,255,255,.85);margin:12px auto 24px;max-width:32em}
+footer{padding:44px 0 56px;color:var(--muted);font-size:15px}
+footer .row{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{text-underline-offset:3px}
+@media (max-width:900px){
+.hero-grid,.two{grid-template-columns:1fr}.grid3,.steps{grid-template-columns:1fr}
+.mock{margin:18px 0 30px}.hero-grid{padding-bottom:56px}
+.nav ul li:not(:last-child){display:none}
+}
+@media (max-width:480px){.ring{width:120px;height:120px;right:0}.ring .b{font-size:28px}.card .q{font-size:26px}.btn{width:100%}.nav ul .btn{width:auto}.nav{gap:10px}.brand{font-size:19px;gap:8px}.brand img{width:32px;height:32px}.hero .nav ul a.btn.light{font-size:15px;padding:0 12px}.cta{display:grid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="./"><img src="icons/logo.svg" alt="" width="36" height="36"><span>Grammar <span class="d">Daily</span></span></a>
+      <ul>
+        <li><a href="#inside">What's inside</a></li>
+        <li><a href="#course">Course</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="btn light sm" href="app.html#home">Start learning</a></li>
+      </ul>
+    </nav>
+    <div class="hero-grid" id="main">
+      <div>
+        <div class="eyebrow">Free English grammar practice</div>
+        <h1>Learn English grammar in <span class="hl">20 minutes</span> a day.</h1>
+        <p class="lead">Short lessons, smart flashcards, irregular verbs and texts you can listen to. It works on your iPhone, even offline, and you do not need an account.</p>
+        <div class="cta"><a class="btn light" href="app.html#home">Start learning, it's free</a><a class="btn ghost" href="#inside">See what's inside</a></div>
+        <ul class="facts" aria-label="What the site contains">
+          <li><b>118</b>lessons</li><li><b>163</b>irregular verbs</li><li><b>903</b>flashcards</li><li><b>12</b>read-and-listen texts</li>
+        </ul>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="card">
+          <div class="tag"><span>Flashcard</span><span>Present perfect</span></div>
+          <div class="q">She <i></i> left.</div>
+          <div class="hint">(very recently)</div>
+          <div class="ans"><span class="spkb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><u>has just</u></div>
+        </div>
+        <div class="ring"><svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="52" fill="#13236B" stroke="rgba(255,255,255,.2)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="#6FE0A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="49" transform="rotate(-90 60 60)"/></svg><div class="b"><span>17<small>of 20 min</small></span></div></div>
+        <div class="chipn">Day 12 in a row</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<section class="s" id="inside">
+  <div class="head"><h2>Everything you need to practise, in one place</h2><p>Each part is small on purpose. Open it, do a little, and come back tomorrow.</p></div>
+  <div class="grid3">
+    <article class="f"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg></div><h3>Short, clear lessons</h3><p>118 lessons in 22 topics. Each one has the rule with the key words underlined, examples, a common mistake and four quick practice lines.</p></article>
+    <article class="f"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h13a1 1 0 0 1 1 1v11"/></svg></div><h3>Flashcards that come back</h3><p>Cards you miss return today. Cards you know return after 1, 2, 4, 8 days and longer, so you spend time on what you forget.</p></article>
+    <article class="f"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div><h3>Hear everything</h3><p>Every rule, example and card has a sound button. Tap any word to hear it, and underline the words you want to remember.</p></article>
+    <article class="f"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/><path d="m16 15 2 2 4-4"/></svg></div><h3>Irregular verbs, properly</h3><p>163 irregular verbs in six groups with sounds, pronunciation symbols and Russian translations. Plus a typed verb test, spelling rules and phrasal verbs.</p></article>
+    <article class="f"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>A daily goal you can see</h3><p>Pick 10 to 60 minutes. A ring fills while you study, and a calendar shows every day you reached your goal, plus your streak.</p></article>
+    <article class="f"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6M9 8h3"/></svg></div><h3>Read, listen, check</h3><p>12 short texts you can listen to sentence by sentence, each with questions. A check-up for every module tests what you learned.</p></article>
+  </div>
+</section>
+
+<section class="s" id="how">
+  <div class="head"><h2>A good day takes about 20 minutes</h2></div>
+  <div class="steps">
+    <div class="step"><h3>Review your cards</h3><p>Start with today's flashcards. A few minutes, with sound, and the ones you miss come back.</p></div>
+    <div class="step"><h3>Learn one thing</h3><p>Open a lesson that matches what you need. Read the rule, listen to the examples, try the practice lines.</p></div>
+    <div class="step"><h3>Use it</h3><p>Read and listen to a short text, or take a check-up. Then mark the lesson as learned.</p></div>
+  </div>
+</section>
+
+<section class="s" id="course">
+  <div class="head"><h2>The course: 22 topics, beginner to intermediate</h2><p>You do not have to go in order. Open the topic you need. Levels are approximate and follow the common European scale (A1 to B1).</p></div>
+  <div class="lv"><h3>Level A1 <small>Beginner</small></h3><div class="mods"><a class="m" style="--h:222;text-decoration:none;color:inherit" href="app.html#sec-be-and-have"><h4>Be and have</h4><p>Say who you are, what things are, and what you have.</p><small>3 lessons</small></a><a class="m" style="--h:172;text-decoration:none;color:inherit" href="app.html#sec-naming-things-a-an-the"><h4>Naming things: a, an, the</h4><p>Choose a, an, the or nothing, and make plurals.</p><small>8 lessons</small></a><a class="m" style="--h:24;text-decoration:none;color:inherit" href="app.html#sec-pronouns-and-owners"><h4>Pronouns and owners</h4><p>I or me? My or mine? Say who something belongs to.</p><small>7 lessons</small></a><a class="m" style="--h:340;text-decoration:none;color:inherit" href="app.html#sec-every-day-the-present"><h4>Every day: the present</h4><p>Talk about habits, facts and what is happening now.</p><small>7 lessons</small></a><a class="m" style="--h:150;text-decoration:none;color:inherit" href="app.html#sec-in-on-at-time-and-place"><h4>In, on, at: time and place</h4><p>Small words that say when and where.</p><small>8 lessons</small></a><a class="m" style="--h:200;text-decoration:none;color:inherit" href="app.html#sec-yesterday-the-past"><h4>Yesterday: the past</h4><p>Say what happened, what you were doing, and what you used to do.</p><small>7 lessons</small></a><a class="m" style="--h:200;text-decoration:none;color:inherit" href="app.html#sec-short-forms-and-spelling"><h4>Short forms and spelling</h4><p>Reference pages you can open any time.</p><small>3 lessons</small></a></div></div><div class="lv"><h3>Level A2 <small>Elementary</small></h3><div class="mods"><a class="m" style="--h:46;text-decoration:none;color:inherit" href="app.html#sec-asking-questions"><h4>Asking questions</h4><p>Make questions about people, things, places and time.</p><small>6 lessons</small></a><a class="m" style="--h:280;text-decoration:none;color:inherit" href="app.html#sec-short-answers-and-agreeing"><h4>Short answers and agreeing</h4><p>Answer briefly, show interest and agree or disagree.</p><small>5 lessons</small></a><a class="m" style="--h:222;text-decoration:none;color:inherit" href="app.html#sec-plans-and-the-future"><h4>Plans and the future</h4><p>Talk about arrangements, plans, decisions and offers.</p><small>4 lessons</small></a><a class="m" style="--h:172;text-decoration:none;color:inherit" href="app.html#sec-can-must-should-and-friends"><h4>Can, must, should and friends</h4><p>Ability, permission, advice, rules, offers and suggestions.</p><small>7 lessons</small></a><a class="m" style="--h:24;text-decoration:none;color:inherit" href="app.html#sec-how-much-how-many"><h4>How much, how many</h4><p>Countable and uncountable words, and the small words for amounts.</p><small>11 lessons</small></a><a class="m" style="--h:340;text-decoration:none;color:inherit" href="app.html#sec-describing-and-comparing"><h4>Describing and comparing</h4><p>Adjectives, adverbs, comparing things, enough and too.</p><small>8 lessons</small></a><a class="m" style="--h:150;text-decoration:none;color:inherit" href="app.html#sec-there-is-and-it-is"><h4>There is and it is</h4><p>Say what exists, and talk about time, weather and distance.</p><small>3 lessons</small></a><a class="m" style="--h:46;text-decoration:none;color:inherit" href="app.html#sec-verb-patterns-to-or-ing"><h4>Verb patterns: to or -ing</h4><p>Which verbs are followed by to, and which by -ing.</p><small>3 lessons</small></a><a class="m" style="--h:280;text-decoration:none;color:inherit" href="app.html#sec-go-get-do-make-have"><h4>Go, get, do, make, have</h4><p>Five very common verbs and the phrases they make.</p><small>4 lessons</small></a><a class="m" style="--h:340;text-decoration:none;color:inherit" href="app.html#sec-prepositions-with-words"><h4>Prepositions with words</h4><p>Words that need a particular preposition.</p><small>3 lessons</small></a><a class="m" style="--h:150;text-decoration:none;color:inherit" href="app.html#sec-phrasal-verbs"><h4>Phrasal verbs</h4><p>Verbs with a small word, like put on and run away.</p><small>2 lessons</small></a></div></div><div class="lv"><h3>Level B1 <small>Intermediate</small></h3><div class="mods"><a class="m" style="--h:200;text-decoration:none;color:inherit" href="app.html#sec-experience-and-news-present-perfect"><h4>Experience and news: present perfect</h4><p>Connect the past to now.</p><small>6 lessons</small></a><a class="m" style="--h:222;text-decoration:none;color:inherit" href="app.html#sec-linking-ideas"><h4>Linking ideas</h4><p>Join sentences with and, because, when, if and who.</p><small>6 lessons</small></a><a class="m" style="--h:172;text-decoration:none;color:inherit" href="app.html#sec-the-passive"><h4>The passive</h4><p>Say what happens to things, not who does it.</p><small>3 lessons</small></a><a class="m" style="--h:24;text-decoration:none;color:inherit" href="app.html#sec-word-order-and-reported-speech"><h4>Word order and reported speech</h4><p>Put words in the right order and report what people said.</p><small>4 lessons</small></a></div></div>
+</section>
+
+<section class="s" id="install">
+  <div class="two">
+    <div class="head" style="margin:0"><h2>Put it on your iPhone</h2><p>Grammar Daily is a web app. Add it to your Home Screen and it opens full screen, with its own icon, and works without an internet connection.</p></div>
+    <div class="panel">
+      <ol>
+        <li>Open this page in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button, the square with an arrow.</li>
+        <li>Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li>
+      </ol>
+      <p class="note">On Android, use the browser menu and choose Install app. On a computer, use the install icon in the address bar of Chrome or Edge.</p>
+      <p style="margin-top:18px"><a class="btn primary sm" href="app.html#backup">More about install and backup</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="privacy">
+  <div class="two">
+    <div class="head" style="margin:0"><h2>Private by design</h2><p>No account. No ads. No tracking. Your progress is saved on your own device, and you can save a backup file whenever you like.</p></div>
+    <div class="panel"><p>Grammar Daily does not ask for your name or email. Fonts and sounds come from the site and your device, not from other companies. <a href="privacy.html">Read the short privacy page.</a></p></div>
+  </div>
+</section>
+
+<section class="s" id="faq">
+  <div class="head"><h2>Questions</h2></div>
+  <div class="faq">
+    <details><summary>Is it free?</summary><p>Yes. You can use every lesson, card, verb list, text and check-up without paying.</p></details>
+    <details><summary>Do I need an account?</summary><p>No. Your progress is stored in your browser on your device. Because there is no account, nothing follows you to a new phone by itself: open Backup &amp; install in the app, save a backup file, and restore it on the other device.</p></details>
+    <details><summary>Does it work offline?</summary><p>Yes, after you have opened it once with a connection. Add it to your Home Screen for the best result. Read-aloud uses the voices built into your device.</p></details>
+    <details><summary>What level is it for?</summary><p>From beginner to intermediate, roughly A1 to B1. The lessons are short summaries with examples. They are meant for practice and review, so if a rule is new to you, read it slowly and listen to the examples.</p></details>
+    <details><summary>How is my 20 minutes counted?</summary><p>The timer counts while you are using the app: tapping, typing or scrolling. It pauses when the page is hidden or after one minute without activity. You can change the goal from 10 to 60 minutes.</p></details>
+    <details><summary>Why did my progress disappear?</summary><p>Browsers can clear saved data if you clear your history, or if Safari has not opened a site for about a week. Installing the app to your Home Screen helps, and a backup file always lets you restore everything.</p></details>
+    <details><summary>Do the sounds need the internet?</summary><p>No. The app uses the English voices already on your phone or computer. You can choose faster or slower speech at the top of the page.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <h2>Ready for today's 20 minutes?</h2>
+  <p>Open the app, pick a lesson, and start. Tomorrow it will remember where you stopped.</p>
+  <a class="btn light" href="app.html#home">Start learning</a>
+</section>
+
+</div>
+</main>
+<footer>
+  <div class="wrap row">
+    <span>Grammar Daily is an independent project and is not connected to any publisher or school.</span>
+    <span><a href="privacy.html">Privacy</a> &middot; <a href="app.html#home">Open the app</a></span>
+  </div>
+</footer>
+</body>
+</html>
