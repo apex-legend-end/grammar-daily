@@ -251,6 +251,9 @@ main{background-image:radial-gradient(760px 380px at 88% -90px,var(--glow1),tran
 .rq{border:0;padding:0;margin:0 0 20px;min-width:0}.rq legend{font:700 17px var(--body);padding:0;margin-bottom:10px}.opts{display:grid;gap:8px}
 .opt{text-align:left;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.opt:hover:not(:disabled){border-color:var(--accent)}.opt:disabled{cursor:default}.opt.ok{border-color:var(--good);background:var(--good-soft)}.opt.no{border-color:var(--bad);background:var(--bad-soft)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:12px}.fb.ok{background:var(--good-soft);border:1px solid var(--good)}.fb.no{background:var(--bad-soft);border:1px solid var(--bad)}.qcard .big{font-size:26px}
+.nudge{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:10px 16px;margin:12px 0 0;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;font-size:16px}
+.nudge .row{gap:8px}
+@media (max-width:700px){.nudge{position:static}}
 </style>
 </head>
 <body>
@@ -322,7 +325,7 @@ function buildData(recs){
 
 /* ---------- progress storage ---------- */
 const LS='grammar-daily-v1';
-const defaults=()=>({v:1,start:today(),goal:20,rate:1,key:true,ru:true,tip:0,lb:'',quiz:{},read:{},days:{},learned:{},cards:{},known:{},words:{}});
+const defaults=()=>({v:1,start:today(),goal:20,rate:1,key:true,ru:true,tip:0,lb:'',nudge:1,rt:'19:00',quiz:{},read:{},days:{},learned:{},cards:{},known:{},words:{}});
 let P=defaults(),dirty=false;
 function loadLocal(){try{const r=localStorage.getItem(LS);if(r)P=Object.assign(defaults(),JSON.parse(r));}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P));}catch(e){}}
@@ -341,6 +344,7 @@ function mergeP(a,b){
   const cs=new Set([...Object.keys(a.cards||{}),...Object.keys((b&&b.cards)||{})]);
   cs.forEach(id=>{const x=(a.cards||{})[id],y=((b&&b.cards)||{})[id];o.cards[id]=!x?y:!y?x:((x.t||0)>=(y.t||0)?x:y);});
   ['quiz','read'].forEach(f=>{o[f]={};[b&&b[f],a[f]].forEach(q=>Object.keys(q||{}).forEach(k=>{const x=q[k],y=o[f][k];o[f][k]=!y?x:{best:Math.max(x.best||0,y.best||0),last:(x.last||'')>(y.last||'')?x.last:y.last};}));});
+  o.nudge=(b&&(b.nudge===0||b.nudge===1))?b.nudge:a.nudge;o.rt=(b&&b.rt)||a.rt;
   o.start=[a.start,b&&b.start].filter(Boolean).sort()[0]||a.start;
   return o;
 }
@@ -426,6 +430,7 @@ function updateGoal(){
   $('#goalFg').style.strokeDashoffset=String(75.4*(1-f));
   $('#goalTxt').textContent=Math.floor(r.s/60)+' / '+(r.g||P.goal)+' min';
   $('#goal').classList.toggle('done',r.s>=g);
+  const nd=$('#nudge');if(nd){if(r.s>=g)nd.remove();else{const m=$('#nudgeMsg');if(m)m.textContent=nudgeText();}}
   const big=$('#ringbig');
   if(big){big.classList.toggle('done',r.s>=g);$('.fg',big).style.strokeDashoffset=String(2*Math.PI*52*(1-f));$('.n',big).textContent=Math.floor(r.s/60);$('small',big).textContent='of '+(r.g||P.goal)+' min';}
   const st=$('#todayTxt');if(st)st.textContent=Math.floor(r.s/60)+' of '+(r.g||P.goal)+' minutes done today';
@@ -781,6 +786,7 @@ function viewBackup(){
   return '<div class="wrap"><div><h1>Backup &amp; install</h1><p class="muted" style="margin-top:8px">There is no account. Your progress is saved in this browser on this device. Save a backup file now and then, so you can restore it on a new phone or after clearing your browser.</p></div>'+
   '<section class="panel"><h2>Save a backup</h2><p class="muted">One small file with your study days, flashcard progress, learned lessons and underlined words. Right now: '+dayN+' study day'+(dayN===1?'':'s')+', '+cardN+' cards started.</p><div class="row"><button class="btn primary" data-act="export">Save backup file</button><span class="muted">'+(P.lb?'Last backup: '+esc(P.lb):'No backup yet')+'</span></div></section>'+
   '<section class="panel"><h2>Restore from a backup</h2><p class="muted">Choose a backup file. It is merged with what is already here, so nothing is lost.</p><input type="file" id="impf" accept="application/json,.json" class="fin" aria-label="Choose a backup file"><details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Or paste backup text</summary><p class="muted">Use this if you copied your progress from the old version.</p><textarea id="impt" class="fin" rows="5" style="width:100%;font:13px/1.4 ui-monospace,Menlo,monospace" aria-label="Backup text" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="impt">Restore from this text</button></div></details></section>'+
+  remBlock()+
   '<section class="panel"><h2>Install on your phone or computer</h2>'+installBlock()+'</section>'+
   '<section class="panel"><h2>Start over</h2><p class="muted">Erases your progress on this device. Save a backup first if you may want it back.</p><button class="btn" data-act="reset">Erase my progress</button></section></div>';
 }
@@ -808,6 +814,7 @@ function migrateOld(p){
 function cleanP(p){
   const o={},isD=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x),num=(x,hi)=>(typeof x==='number'&&isFinite(x)&&x>=0)?Math.min(x,hi):0;
   if(isD(p.start))o.start=p.start;if(isD(p.lb))o.lb=p.lb;
+  if(p.nudge===0||p.nudge===1)o.nudge=p.nudge;if(typeof p.rt==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p.rt))o.rt=p.rt;
   if([10,15,20,30,45,60].includes(p.goal))o.goal=p.goal;
   if([0.7,0.85,1,1.2].includes(p.rate))o.rate=p.rate;
   if(typeof p.key==='boolean')o.key=p.key;if(typeof p.ru==='boolean')o.ru=p.ru;
@@ -980,6 +987,58 @@ function readAll(){
   next();
 }
 
+
+/* ---------- daily reminder ---------- */
+const p2=n=>String(n).padStart(2,'0');
+function nudgeOn(){return P.nudge!==0;}
+function nudgeText(){
+  const r=todayRec(),g=r.g||P.goal,left=g*60-r.s,rem=Math.max(1,Math.ceil(left/60));
+  return r.s<60?'You have not studied yet today. Your goal is '+g+' minutes.':rem+' minute'+(rem===1?'':'s')+' to go to reach today\u2019s goal.';
+}
+function nudgeHtml(h){
+  if(!D||!nudgeOn()||S.nudgeOff)return '';
+  if(h.startsWith('cards-')||h.startsWith('quiz-')||h==='verbs-test')return '';
+  const r=todayRec();if(r.s>=(r.g||P.goal)*60)return '';
+  const nu=nextUnit(),due=everyCard().filter(c=>isDue(c.id)).length;
+  const go=due?'#cards-today':nu?'#unit-'+nu:'#read';
+  return '<aside class="nudge" id="nudge" aria-label="Daily reminder"><span><b>Time to study.</b> <span id="nudgeMsg">'+esc(nudgeText())+'</span></span><span class="row"><a class="btn sm primary" href="'+go+'">Start now</a><button class="btn sm" data-act="nudgex">Not now</button></span></aside>';
+}
+function remBlock(){
+  return '<section class="panel"><h2>Daily reminder</h2><p class="muted">While you are on this site, a bar at the top reminds you until you reach your daily goal. A website cannot send a message when it is closed, so for a reminder on your phone, add a repeating event to your calendar.</p>'+
+  '<label style="display:flex;align-items:center;gap:10px;margin:10px 0"><input type="checkbox" id="nudgeTog"'+(nudgeOn()?' checked':'')+'> Show the reminder bar while I am here</label>'+
+  '<div class="row" style="align-items:center"><label for="remt"><b>Remind me at</b></label><input type="time" id="remt" class="fin" style="max-width:150px" value="'+esc(P.rt||'19:00')+'"></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn primary" data-act="remics">Add to my calendar</button><button class="btn" data-act="remgoogle">Add to Google Calendar</button></div>'+
+  '<p class="muted" style="margin:10px 0 0">On iPhone, the first button saves a small file. Open it and tap Add All. The reminder then repeats every day.</p></section>';
+}
+function remTimes(){
+  const m=/^(\d\d):(\d\d)$/.exec(P.rt||'19:00')||['','19','00'],now=new Date();
+  const st=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+m[1],+m[2],0);
+  if(st<=now)st.setDate(st.getDate()+1);
+  const en=new Date(st.getTime()+Math.max(10,P.goal)*60000);
+  const f=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';
+  return {s:f(st),e:f(en)};
+}
+function icsEsc(x){return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function icsFold(l){const out=[];while(l.length>74){out.push(l.slice(0,74));l=' '+l.slice(74);}out.push(l);return out.join('\r\n');}
+function remIcs(){
+  const t=remTimes(),url=new URL('app.html#home',location.href).href,g=P.goal,d=new Date();
+  const z=d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())+'T'+p2(d.getUTCHours())+p2(d.getUTCMinutes())+p2(d.getUTCSeconds())+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Grammar Daily//Reminder//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:grammar-daily-reminder-'+Date.now()+'@grammar-daily','DTSTAMP:'+z,'DTSTART:'+t.s,'DTEND:'+t.e,'RRULE:FREQ=DAILY',
+    'SUMMARY:'+icsEsc('Grammar Daily: study for '+g+' minutes'),'DESCRIPTION:'+icsEsc('Open Grammar Daily and do your minutes for today. '+url),'URL:'+url,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Time for your Grammar Daily minutes'),'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+function remSave(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([remIcs()],{type:'text/calendar'}));a.download='grammar-daily-reminder.ics';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  toast('Reminder file saved. Open it to add the daily reminder to your calendar.');
+}
+function remGoogle(){
+  const t=remTimes(),g=P.goal,url=new URL('app.html#home',location.href).href;
+  const q='action=TEMPLATE&text='+encodeURIComponent('Grammar Daily: study for '+g+' minutes')+'&details='+encodeURIComponent('Open Grammar Daily: '+url)+'&dates='+t.s+'/'+t.e+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY');
+  window.open('https://calendar.google.com/calendar/render?'+q,'_blank','noopener');
+}
+
 /* ---------- sidebar, router ---------- */
 function renderSide(){
   const h=(location.hash||'#home').slice(1)||'home';
@@ -1017,7 +1076,7 @@ function route(keep){
   else if(h==='read')html=viewReadHub();
   else if(h.startsWith('read-'))html=viewRead(h.slice(5));
   else html=viewHome();
-  main.innerHTML=html;setTitle(h);
+  main.innerHTML=nudgeHtml(h)+html;setTitle(h);
   if(h.startsWith('cards-'))renderSess();
   if(keep===true)main.scrollTop=st;else main.scrollTop=0;
   renderSide();revealActive();updateGoal();closeDrawer();
@@ -1093,6 +1152,9 @@ document.addEventListener('click',e=>{
     if(a==='impt'){const t=$('#impt');if(!t||!t.value.trim()){toast('Paste the backup text first.');return;}if(t.value.length>5e6){toast('That text is too big to be a backup.');return;}importText(t.value);return;}
     if(a==='install'){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;route(true);});}return;}
     if(a==='tipx'){P.tip=1;markDirty();route(true);return;}
+    if(a==='nudgex'){S.nudgeOff=true;const n=$('#nudge');if(n)n.remove();return;}
+    if(a==='remics'){remSave();return;}
+    if(a==='remgoogle'){remGoogle();return;}
     if(a==='reset'){if(confirm('Erase all your progress on this device? This cannot be undone.')){P=defaults();saveLocal();applySettings();updateGoal();toast('Progress erased.');route(true);}return;}
     if(a==='tstart'){
       let pool=D.irregular.filter(g=>S.tcfg.groups.has(g.n)).reduce((x,g)=>x.concat(g.verbs),[]).filter(v=>!S.tcfg.book||v.core);
@@ -1123,6 +1185,8 @@ document.addEventListener('change',e=>{
   else if(t.id==='shufTog'){S.shuffle=t.checked;S.sess=null;route(true);}
   else if(t.id==='tbook'){S.tcfg.book=t.checked;}
   else if(t.id==='impf'){importFile(t.files&&t.files[0]);t.value='';}
+  else if(t.id==='nudgeTog'){P.nudge=t.checked?1:0;S.nudgeOff=false;markDirty();route(true);}
+  else if(t.id==='remt'){if(/^\d\d:\d\d$/.test(t.value)){P.rt=t.value;markDirty();}}
 });
 document.addEventListener('input',e=>{
   const t=e.target;
