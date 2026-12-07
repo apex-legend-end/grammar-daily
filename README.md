@@ -1,7 +1,7 @@
 # Grammar Daily
 
 Free English grammar practice: short lessons, flashcards, irregular verbs, check-ups, and read-and-listen texts.
-It runs in the browser, works offline, and can be added to an iPhone or Android home screen. There is no account and nothing is sent to a server: progress is saved on the device, with a backup file you save yourself.
+It runs in the browser, works offline, and can be added to an iPhone or Android home screen. There is no account and no study data is sent to a server: progress is saved on the device, with a backup file you save yourself. The optional English/Russian Translate tool sends the text you type to the free MyMemory service, only when you press Translate.
 
 ## Files
 

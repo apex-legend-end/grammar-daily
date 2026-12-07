@@ -254,6 +254,18 @@ main{background-image:radial-gradient(760px 380px at 88% -90px,var(--glow1),tran
 .nudge{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:10px 16px;margin:12px 0 0;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;font-size:16px}
 .nudge .row{gap:8px}
 @media (max-width:700px){.nudge{position:static}}
+.btn:disabled{opacity:.6;cursor:default;filter:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.trdlg{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--surface);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-shadow:0 24px 60px rgba(5,10,25,.4)}
+.trdlg::backdrop{background:rgba(5,10,25,.5)}
+.trin{padding:18px;overflow:auto;max-height:calc(100vh - 26px);max-height:calc(100dvh - 26px)}
+.trdlg textarea{resize:vertical;min-height:72px}
+.trres{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.trlab{font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.trbig{font:800 26px/1.25 var(--display);overflow-wrap:anywhere}
+.tralts{margin:0;padding-left:20px;color:var(--muted)}
+.trloc{padding:10px 14px;border-radius:12px;background:var(--accent-soft);margin-bottom:10px}
+@media (max-width:700px){.trdlg{margin:auto auto 0;width:100%;max-width:none;border-radius:18px 18px 0 0}}
 </style>
 </head>
 <body>
@@ -270,6 +282,7 @@ main{background-image:radial-gradient(760px 380px at 88% -90px,var(--glow1),tran
     <div class="tools">
       <button id="underBtn" class="chip" aria-pressed="true" title="Underline the key words in each lesson">Underline key words</button>
       <button id="rateBtn" class="chip" title="Change how fast words are read aloud">Voice speed 1x</button>
+      <button id="trBtn" class="chip" aria-haspopup="dialog" title="Translate a word or sentence between English and Russian">Translate</button>
       <a href="#calendar" class="goal" id="goal" aria-label="Study time today">
         <svg class="ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="bg" cx="16" cy="16" r="12"/><circle class="fg" id="goalFg" cx="16" cy="16" r="12" stroke-dasharray="75.4" stroke-dashoffset="75.4"/></svg>
         <span id="goalTxt">0 / 20 min</span>
@@ -281,6 +294,7 @@ main{background-image:radial-gradient(760px 380px at 88% -90px,var(--glow1),tran
 </div>
 <div id="pop" class="pop" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="trDlg" class="trdlg" aria-labelledby="trT"><div class="trin"><div class="sbar"><h2 id="trT" style="margin:0">Translate</h2><button class="btn sm" type="button" data-act="trclose">Close</button></div><p class="muted" style="margin:6px 0 10px">English to Russian, or Russian to English. Type or paste a word or a sentence.</p><form id="trForm"><label for="trIn" class="vh">Text to translate</label><textarea id="trIn" class="fin" rows="3" maxlength="300" placeholder="Type a word or a sentence" autocapitalize="none" spellcheck="false"></textarea><div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Translate</button><button class="btn" type="button" data-act="trclear">Clear</button></div></form><div id="trOut" aria-live="polite" style="margin-top:14px"></div></div></dialog>
 <div id="scrim" class="scrim" hidden></div>
 <script>
 (function(){
@@ -468,7 +482,7 @@ function ALLC(){
   D.gmdh.forEach(r=>A.gm.push({id:'g:'+r.v+':'+r.ph,kind:'gm',label:'Go, get, do, make, have',r:r,sf:null,sb:r.v+' '+r.ph.split(' / ')[0]+'. '+r.ex}));
   _all=A;return A;
 }
-function wordsDeck(){return Object.keys(P.words||{}).sort().map(w=>({id:'w:'+w,kind:'w',label:'My words',w:w,ctx:P.words[w].ctx||'',sf:w,sb:P.words[w].ctx||w}));}
+function wordsDeck(){return Object.keys(P.words||{}).sort().map(w=>({id:'w:'+w,kind:'w',label:'My words',w:w,ctx:P.words[w].ctx||'',sf:w,sb:P.words[w].ctx||w,ru:P.words[w].ru||''}));}
 function everyCard(){const A=ALLC();return [].concat(A.grammar,A.irr,A.forms,A.ph,A.pp,A.pat,A.gm,wordsDeck());}
 const INT=[0,1,2,4,8,16,32];
 const isNew=id=>!P.cards[id];
@@ -518,7 +532,7 @@ function face(c,side){
       case 'pp':return '<div class="big">'+plain(c.fr)+'</div>'+hint('Which preposition?');
       case 'pat':return '<div class="big">'+esc(c.v)+'</div>'+hint('Which pattern follows it?');
       case 'gm':return '<div class="big">'+plain('___ '+c.r.ph)+'</div>'+hint('go, get, do, make or have?');
-      case 'w':return '<div class="big">'+esc(c.w)+'</div>'+hint('Say it, then check the meaning in the sentence.');
+      case 'w':return '<div class="big">'+esc(c.w)+'</div>'+hint(c.ru?'Say it. What does it mean?':'Say it, then check the meaning in the sentence.');
     }
   }
   switch(c.kind){
@@ -529,7 +543,7 @@ function face(c,side){
     case 'pp':return '<div class="big">'+esc(c.r.p)+'</div><div class="exs2">'+words(c.r.ex)+'</div>';
     case 'pat':return c.rows.map(r=>'<div class="big">'+esc(r.pat)+'</div><div class="exs2">'+words(r.ex)+'</div>').join('');
     case 'gm':return '<div class="big">'+esc(c.r.v+' '+c.r.ph)+'</div><div class="exs2">'+words(c.r.ex)+'</div>';
-    case 'w':return '<div class="exs2">'+(c.ctx?words(c.ctx):'No sentence saved for this word.')+'</div>';
+    case 'w':return (c.ru?'<div class="big" lang="ru">'+esc(c.ru)+'</div>':'')+(c.ctx?'<div class="exs2">'+words(c.ctx)+'</div>':(c.ru?'':'<div class="exs2">No sentence saved for this word.</div>'));
   }
   return '';
 }
@@ -654,7 +668,7 @@ function renderSess(){
   '<div class="face front"'+(s.flip?' inert':'')+'><span class="src pill">'+esc(c.label)+'</span>'+(c.sf?spk(c.sf):'')+face(c,'f')+'</div>'+
   '<div class="face back"'+(s.flip?'':' inert')+'><span class="src pill">Answer</span>'+spk(c.sb)+face(c,'b')+'</div></div></div>'+
   '<div class="row" id="acts" style="justify-content:center;margin-top:18px">'+actsHtml(s.flip)+'</div>'+
-  '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" id="slowBtn" data-say="'+esc(speakable(s.flip?c.sb:(c.sf||c.sb)))+'" data-slow="1">Listen slowly (S)</button></div>';
+  '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" id="slowBtn" data-say="'+esc(speakable(s.flip?c.sb:(c.sf||c.sb)))+'" data-slow="1">Listen slowly (S)</button><button class="btn sm" data-act="trcard">Translate this card</button></div>';
 }
 function answer(good){
   const s=S.sess,c=s.cards[s.i];if(!c)return;
@@ -765,7 +779,7 @@ function viewWords(){
   const ws=Object.keys(P.words).sort();
   return '<div class="wrap"><div><h1>My words</h1><p class="muted" style="margin-top:8px">Words you underlined. They get a teal wavy underline everywhere on this site. Tap any word in a lesson to add it.</p></div>'+
   '<section class="panel"><form id="addw" class="row"><input class="fin" id="neww" style="max-width:260px" placeholder="Type a word to add" autocomplete="off" aria-label="Word to add"><button class="btn primary" type="submit">Add word</button></form></section>'+
-  (ws.length?'<div class="row"><a class="btn primary" href="#cards-words">Practise my words</a></div><ul class="list">'+ws.map(w=>'<li>'+spk(w)+'<div class="main"><span class="t">'+esc(w)+'</span><span class="muted">'+esc(P.words[w].ctx||'')+'</span></div><button class="btn sm" data-rmw="'+esc(w)+'">Remove</button></li>').join('')+'</ul>':'<p class="muted">No words yet.</p>')+'</div>';
+  (ws.length?'<div class="row"><a class="btn primary" href="#cards-words">Practise my words</a></div><ul class="list">'+ws.map(w=>'<li>'+spk(w)+'<div class="main"><span class="t">'+esc(w)+(P.words[w].ru?' &middot; <span lang="ru">'+esc(P.words[w].ru)+'</span>':'')+'</span><span class="muted">'+esc(P.words[w].ctx||'')+'</span></div><button class="btn sm" data-rmw="'+esc(w)+'">Remove</button></li>').join('')+'</ul>':'<p class="muted">No words yet.</p>')+'</div>';
 }
 
 
@@ -823,7 +837,7 @@ function cleanP(p){
   o.known={};Object.keys(p.known||{}).forEach(k=>{if(typeof k==='string'&&k.length<80&&p.known[k])o.known[k]=1;});
   o.cards={};Object.keys(p.cards||{}).forEach(k=>{const c=p.cards[k];if(/^[a-z]:/.test(k)&&k.length<120&&c&&isD(c.d)&&Number.isInteger(c.b)&&c.b>=0&&c.b<=6)o.cards[k]={b:c.b,d:c.d,t:num(c.t,9e15)};});
   ['quiz','read'].forEach(f=>{o[f]={};Object.keys(p[f]||{}).forEach(k=>{const r=p[f][k];if(/^[a-z0-9-]{1,60}$/.test(k)&&r&&typeof r==='object')o[f][k]={best:Math.min(100,num(r.best,100)),last:isD(r.last)?r.last:''};});});
-  o.words={};Object.keys(p.words||{}).forEach(k=>{const w=p.words[k];if(/^[a-z'’-]{1,40}$/.test(k))o.words[k]={ctx:(w&&typeof w.ctx==='string')?w.ctx.slice(0,200):'',t:num(w&&w.t,9e15)};});
+  o.words={};Object.keys(p.words||{}).forEach(k=>{const w=p.words[k];if(/^[a-z'’-]{1,40}$/.test(k))o.words[k]={ctx:(w&&typeof w.ctx==='string')?w.ctx.slice(0,200):'',t:num(w&&w.t,9e15),ru:(w&&typeof w.ru==='string')?w.ru.slice(0,120):''};});
   return o;
 }
 function importText(text){
@@ -1039,6 +1053,101 @@ function remGoogle(){
   window.open('https://calendar.google.com/calendar/render?'+q,'_blank','noopener');
 }
 
+
+/* ---------- translator (English <-> Russian) ---------- */
+/* One language pair for now. To add more later: extend TR.pairs, the labels, and the language detection in trRun(). */
+const TR={api:'https://api.mymemory.translated.net/get',max:300,pairs:{en:'ru',ru:'en'},names:{en:'English',ru:'Russian'}};
+let trSeq=0,trLast=null,trIdx=null,trFrom=null,trSel={t:'',at:0};
+const hasCyr=x=>/[Ѐ-ӿ]/.test(x);
+const isWord=x=>/^[A-Za-z][A-Za-z'’-]{0,39}$/.test(x);
+function trIndex(){
+  if(trIdx)return trIdx;
+  const en=new Map(),ru=new Map(),all=[];
+  D.irregular.forEach(g=>g.verbs.forEach(v=>all.push(v)));
+  const put=(m,x,v)=>{x=String(x).trim().toLowerCase();if(x&&!m.has(x))m.set(x,v);};
+  all.forEach(v=>{String(v.base).split(/\s*\/\s*/).forEach(x=>put(en,x,v));String(v.ru||'').split(/\s*[,;\/]\s*/).forEach(x=>put(ru,x,v));});
+  all.forEach(v=>[v.past,v.pp].forEach(f=>String(f).split(/\s*\/\s*/).forEach(x=>put(en,x,v))));
+  return (trIdx={en:en,ru:ru});
+}
+function trLocalHtml(text,from){
+  const low=text.toLowerCase(),v=trIndex()[from].get(low);if(!v)return '';
+  const forms=esc(v.base+', '+v.past+', '+v.pp);
+  const lead=(from==='en'&&low!==String(v.base).toLowerCase())?esc(text)+' is a form of '+esc(v.base)+' &middot; <span lang="ru">'+esc(v.ru)+'</span>':from==='en'?esc(v.base)+' &middot; <span lang="ru">'+esc(v.ru)+'</span>':'<span lang="ru">'+esc(text)+'</span> &middot; '+esc(v.base);
+  return '<div class="trloc"><b>In the verb list:</b> '+lead+' <span class="muted">('+forms+')</span></div>';
+}
+function trDecode(x){const t=document.createElement('textarea');t.innerHTML=String(x);return t.value;}
+async function trFetch(text,from,to){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch(TR.api+'?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(from+'|'+to),{signal:ctl.signal});
+    const j=await r.json(),st=Number(j.responseStatus||r.status);
+    const main=trDecode((j.responseData&&j.responseData.translatedText)||'').trim();
+    if(st===429||j.quotaFinished||/^MYMEMORY WARNING/i.test(main))throw new Error('quota');
+    if(st!==200||!main||/^(INVALID|PLEASE SELECT|NO QUERY)/i.test(main))throw new Error('fail');
+    const alts=[],seen=new Set([main.toLowerCase()]);
+    if(!/\s/.test(text))(j.matches||[]).forEach(m=>{const t=trDecode((m&&m.translation)||'').trim(),k=t.toLowerCase();if(t&&t.length<=80&&!seen.has(k)&&alts.length<3){seen.add(k);alts.push(t);}});
+    return {text:main,alts:alts};
+  }finally{clearTimeout(tm);}
+}
+function trGoogle(text,from,to){return 'https://translate.google.com/?sl='+from+'&tl='+to+'&text='+encodeURIComponent(text)+'&op=translate';}
+function trShow(h){const o=$('#trOut');if(o)o.innerHTML=h;}
+async function trRun(raw){
+  const text=String(raw).replace(/\s+/g,' ').trim().slice(0,TR.max);
+  if(!text){trShow('<p class="muted">Type a word or a sentence first.</p>');return;}
+  const from=hasCyr(text)?'ru':'en',to=TR.pairs[from],seq=++trSeq,local=trLocalHtml(text,from);
+  const link='<a class="btn sm" href="'+esc(trGoogle(text,from,to))+'" target="_blank" rel="noopener">Open in Google Translate</a>';
+  trLast=null;
+  if(navigator.onLine===false){trShow(local+'<p class="muted">You are offline. Translating needs an internet connection. The verb list and your lessons still work.</p><div class="row">'+link+'</div>');return;}
+  trShow(local+'<p class="muted" role="status">Translating&hellip;</p>');
+  try{
+    const res=await trFetch(text,from,to);if(seq!==trSeq)return;
+    const en=from==='en'?text:res.text,ru=from==='en'?res.text:text,w=isWord(en.trim())?en.trim().toLowerCase():'';
+    trLast={w:w,ru:ru};
+    const have=w&&P.words[w]&&P.words[w].ru;
+    trShow(local+'<div class="trres"><div class="trlab">'+TR.names[to]+'</div><div class="trbig" lang="'+to+'">'+esc(res.text)+'</div>'+
+      (res.alts.length?'<ul class="tralts" lang="'+to+'">'+res.alts.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>':'')+
+      '<div class="row" style="align-items:center">'+spk(en)+'<span class="muted">Listen to the English</span></div></div>'+
+      '<div class="row" style="margin-top:10px">'+(w?'<button class="btn sm primary" data-act="trsave"'+(have?' disabled':'')+'>'+(have?'In My words':'Add to My words')+'</button>':'')+link+'</div>'+
+      '<p class="muted" style="margin:10px 0 0;font-size:14px">Machine translation can be wrong, especially for short words and idioms.</p>');
+  }catch(e){
+    if(seq!==trSeq)return;
+    const msg=(e&&e.message==='quota')?'The free translator has reached its limit for today. Try again tomorrow, or use Google Translate.':'The translator did not answer. Check your connection and try again, or use Google Translate.';
+    trShow(local+'<p class="muted">'+msg+'</p><div class="row">'+link+'</div>');
+  }
+}
+function trSave(){
+  if(!trLast||!trLast.w)return;
+  const w=trLast.w,cur=P.words[w]||{ctx:'',t:Date.now()};
+  cur.ru=String(trLast.ru).slice(0,120);P.words[w]=cur;markDirty();
+  const b=$('#trDlg [data-act=trsave]');if(b){b.textContent='In My words';b.disabled=true;}
+  route(true);
+}
+function trSelection(){
+  const cur=String(getSelection()||'').replace(/\s+/g,' ').trim();
+  if(cur&&cur.length<=TR.max)return cur;
+  return (Date.now()-trSel.at<20000)?trSel.t:'';
+}
+function cardEnglish(c){
+  if(c.kind==='irr')return c.v.base;if(c.kind==='form')return c.r.base;if(c.kind==='pat')return c.v;if(c.kind==='w')return c.w;
+  return speakable(c.sb);
+}
+function openTr(text,auto){
+  const d=$('#trDlg'),inp=$('#trIn');if(!d)return;
+  if(!d.open){trFrom=document.activeElement;stopAll();try{d.showModal();}catch(e){d.setAttribute('open','');}}
+  if(text!==undefined&&text!==null)inp.value=String(text).replace(/\s+/g,' ').trim().slice(0,TR.max);
+  if(inp.value.trim()&&auto)trRun(inp.value);
+  else{if(!inp.value.trim())trShow('');inp.focus();}
+}
+function closeTr(){const d=$('#trDlg');if(d&&d.open)d.close();}
+document.addEventListener('selectionchange',()=>{
+  const sl=getSelection(),t=sl?String(sl).replace(/\s+/g,' ').trim():'',n=sl&&sl.anchorNode&&(sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentElement);
+  if(t&&t.length<=TR.max&&!(n&&n.closest&&n.closest('#trDlg,input,textarea')))trSel={t:t,at:Date.now()};
+});
+$('#trDlg').addEventListener('close',()=>{trSeq++;if(trFrom&&trFrom.isConnected&&trFrom.focus)trFrom.focus();trFrom=null;});
+$('#trDlg').addEventListener('click',e=>{if(e.target===$('#trDlg'))closeTr();});
+$('#trIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();trRun($('#trIn').value);}});
+$('#trBtn').addEventListener('click',()=>{const sel=trSelection();if(sel)trSel={t:'',at:0};openTr(sel||undefined,!!sel);});
+
 /* ---------- sidebar, router ---------- */
 function renderSide(){
   const h=(location.hash||'#home').slice(1)||'home';
@@ -1107,7 +1216,7 @@ function search(q){
 function openPop(w){
   const word=w.textContent.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'');if(!word)return;
   const low=word.toLowerCase(),mine=!!P.words[low],pop=$('#pop');
-  pop.innerHTML='<strong style="font:800 20px var(--display)">'+esc(word)+'</strong><div class="row"><button class="btn sm" data-say="'+esc(word)+'">Listen</button><button class="btn sm" data-say="'+esc(word)+'" data-slow="1">Slow</button></div><button class="btn sm" data-mine="'+esc(low)+'">'+(mine?'Remove my underline':'Underline everywhere')+'</button>';
+  pop.innerHTML='<strong style="font:800 20px var(--display)">'+esc(word)+'</strong><div class="row"><button class="btn sm" data-say="'+esc(word)+'">Listen</button><button class="btn sm" data-say="'+esc(word)+'" data-slow="1">Slow</button></div><button class="btn sm" data-tr="'+esc(word)+'">Translate</button><button class="btn sm" data-mine="'+esc(low)+'">'+(mine?'Remove my underline':'Underline everywhere')+'</button>';
   pop._ctx=(w.closest('li,p,.mini,.mis div,.exs2,.big')||w).textContent.replace(/\s+/g,' ').trim().slice(0,160);
   pop.hidden=false;
   const r=w.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
@@ -1131,6 +1240,7 @@ document.addEventListener('click',e=>{
     if(td){const tb=td.closest('table');const col=['ru','f1','f2','f3'].find(c=>td.classList.contains('c-'+c));if(tb&&col&&tb.classList.contains('h-'+col)&&!td.classList.contains('rev')){td.classList.add('rev');return;}}
     say(el.dataset.say,el.dataset.slow==='1',el);return;
   }
+  if((el=t.closest('[data-tr]'))){const w=el.dataset.tr;pop.hidden=true;openTr(w,true);return;}
   if((el=t.closest('[data-mine]'))){
     const w=el.dataset.mine;
     if(P.words[w])delete P.words[w];else P.words[w]={ctx:pop._ctx||'',t:Date.now()};
@@ -1152,6 +1262,10 @@ document.addEventListener('click',e=>{
     if(a==='impt'){const t=$('#impt');if(!t||!t.value.trim()){toast('Paste the backup text first.');return;}if(t.value.length>5e6){toast('That text is too big to be a backup.');return;}importText(t.value);return;}
     if(a==='install'){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;route(true);});}return;}
     if(a==='tipx'){P.tip=1;markDirty();route(true);return;}
+    if(a==='trclose'){closeTr();return;}
+    if(a==='trclear'){$('#trIn').value='';trSeq++;trShow('');$('#trIn').focus();return;}
+    if(a==='trsave'){trSave();return;}
+    if(a==='trcard'){const ss=S.sess,cc=ss&&ss.cards[ss.i];if(cc)openTr(cardEnglish(cc),true);return;}
     if(a==='nudgex'){S.nudgeOff=true;const n=$('#nudge');if(n)n.remove();return;}
     if(a==='remics'){remSave();return;}
     if(a==='remgoogle'){remGoogle();return;}
@@ -1196,11 +1310,13 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='qform'){e.preventDefault();qSubmit();return;}
+  if(e.target.id==='trForm'){e.preventDefault();trRun($('#trIn').value);return;}
   if(e.target.id==='addw'){e.preventDefault();const v=$('#neww').value.trim().toLowerCase().replace(/[^a-z'’-]/g,'');if(v){P.words[v]=P.words[v]||{ctx:'',t:Date.now()};markDirty();route(true);}}
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.sec')){if(d.open)S.open.add(d.dataset.slug);else S.open.delete(d.dataset.slug);}},true);
 document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
+  if(e.key!=='Escape'&&e.target.closest&&e.target.closest('#trDlg'))return;
   if(e.key==='Enter'&&e.target.id==='q'){const a=$('#results a');if(a){e.preventDefault();a.click();}return;}
   if(e.key==='Escape'){
     const open=!$('#pop').hidden||!$('#results').hidden||$('#side').classList.contains('open');
