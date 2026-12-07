@@ -267,6 +267,10 @@ main{background-image:radial-gradient(760px 380px at 88% -90px,var(--glow1),tran
 .tralts{margin:0;padding-left:20px;color:var(--muted)}
 .trloc{padding:10px 14px;border-radius:12px;background:var(--accent-soft);margin-bottom:10px}
 @media (max-width:700px){.trdlg{margin:auto auto 0;width:100%;max-width:none;border-radius:18px 18px 0 0}}
+.badge.pr{background:var(--accent-soft);color:var(--accent);font-size:11px;padding:1px 7px;border-radius:99px;margin-left:6px;font-weight:700}
+.sw{padding:0 1px}.sw.ok{color:var(--good);font-weight:700}.sw.miss{color:var(--bad);font-weight:700;text-decoration:underline;text-decoration-style:wavy}
+.proc{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.side details.hue li a[aria-current="page"] .num{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -324,7 +328,7 @@ let D=null;
 function buildData(recs){
   const d={sections:[],units:{},irregular:[],forms:[],phrasal:[],prep:[],patterns:[],gmdh:[],reads:[]};
   for(const r of recs){
-    if(r.k==='section')d.sections.push({name:r.name,slug:r.slug,level:r.level||'',blurb:r.blurb||'',units:[]});
+    if(r.k==='section')d.sections.push({name:r.name,slug:r.slug,level:r.level||'',blurb:r.blurb||'',prem:!!r.prem,units:[]});
     else if(r.k==='unit'){d.units[r.id]=r;const s=d.sections.find(x=>x.slug===r.sec);if(s)s.units.push(r.id);}
     else if(r.k==='group')d.irregular.push({n:r.n,title:r.title,desc:r.desc,verbs:[]});
     else if(r.k==='irr'){const g=d.irregular.find(x=>x.n===r.g);if(g)g.verbs.push(r);}
@@ -340,7 +344,7 @@ function buildData(recs){
 
 /* ---------- progress storage ---------- */
 const LS='grammar-daily-v1';
-const defaults=()=>({v:1,start:today(),goal:20,rate:1,key:true,ru:true,tip:0,lb:'',nudge:1,rt:'19:00',quiz:{},read:{},days:{},learned:{},cards:{},known:{},words:{}});
+const defaults=()=>({v:1,start:today(),goal:20,rate:1,key:true,ru:true,tip:0,lb:'',nudge:1,rt:'19:00',quiz:{},read:{},days:{},learned:{},cards:{},known:{},words:{},pro:0,qd:{d:'',n:0},td:{d:'',n:0},mis:{}});
 let P=defaults(),dirty=false;
 function loadLocal(){try{const r=localStorage.getItem(LS);if(r)P=Object.assign(defaults(),JSON.parse(r));}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P));}catch(e){}}
@@ -361,6 +365,10 @@ function mergeP(a,b){
   ['quiz','read'].forEach(f=>{o[f]={};[b&&b[f],a[f]].forEach(q=>Object.keys(q||{}).forEach(k=>{const x=q[k],y=o[f][k];o[f][k]=!y?x:{best:Math.max(x.best||0,y.best||0),last:(x.last||'')>(y.last||'')?x.last:y.last};}));});
   o.nudge=(b&&(b.nudge===0||b.nudge===1))?b.nudge:a.nudge;o.rt=(b&&b.rt)||a.rt;
   o.start=[a.start,b&&b.start].filter(Boolean).sort()[0]||a.start;
+  o.pro=(a.pro===1||(b&&b.pro===1))?1:0;
+  ['qd','td'].forEach(f=>{const x=a[f]||{d:'',n:0},y=(b&&b[f])||{d:'',n:0};o[f]=(x.d||'')>(y.d||'')?x:(y.d||'')>(x.d||'')?y:{d:x.d,n:Math.max(x.n||0,y.n||0)};});
+  o.mis=Object.assign({},b&&b.mis);
+  Object.keys(a.mis||{}).forEach(k=>{const x=a.mis[k],y=o.mis[k];o.mis[k]=!y?x:((x.t||'')>=(y.t||'')?{n:Math.max(x.n,y.n),s:x.s,t:x.t}:{n:Math.max(x.n,y.n),s:y.s,t:y.t});});
   return o;
 }
 /* ---------- read aloud ---------- */
@@ -469,7 +477,7 @@ function speakFill(c){
 function ALLC(){
   if(_all)return _all;
   const A={grammar:[],irr:[],forms:[],ph:[],pp:[],pat:[],gm:[]};
-  for(const sec of D.sections)for(const id of sec.units){const u=D.units[id];u.c.forEach((c,i)=>A.grammar.push({id:'u:'+id+':'+i,kind:'g',unit:id,sec:sec.slug,label:u.label,c:c,sf:/_{3,}/.test(c[0])?null:speakable(c[0]),sb:speakFill(c)}));}
+  for(const sec of D.sections)for(const id of (sec.prem&&!isPro()?[]:sec.units)){const u=D.units[id];u.c.forEach((c,i)=>A.grammar.push({id:'u:'+id+':'+i,kind:'g',unit:id,sec:sec.slug,label:u.label,c:c,sf:/_{3,}/.test(c[0])?null:speakable(c[0]),sb:speakFill(c)}));}
   for(const g of D.irregular)for(const v of g.verbs)A.irr.push({id:'v:'+v.base,kind:'irr',g:g.n,core:v.core,label:'Irregular verbs, group '+g.n,v:v,sf:v.base,sb:v.past+', '+v.pp});
   D.forms.forEach(r=>A.forms.push({id:'f:'+r.base,kind:'form',label:'Verb forms',r:r,sf:r.base,sb:r.s+', '+r.ing+', '+r.past}));
   D.phrasal.forEach(r=>A.ph.push({id:'p:'+r.v+'|'+r.kind,kind:'ph',label:'Phrasal verbs',r:r,sf:null,sb:r.v+'. '+r.ex}));
@@ -490,10 +498,10 @@ const isNew=id=>!P.cards[id];
 const isDue=id=>{const c=P.cards[id];return !!c&&c.d<=today();};
 function rate(id,good,retry){
   const c=P.cards[id]||{b:0};const b=good?(retry?1:Math.min(6,(c.b||0)+1)):1;
-  P.cards[id]={b:b,d:addDays(today(),good?INT[b]:0),t:Date.now()};bumpDay('c',1);
+  P.cards[id]={b:b,d:addDays(today(),good?INT[b]:0),t:Date.now()};bumpDay('c',1);misMark(id,good);
 }
 function nextUnit(){
-  for(const sec of D.sections)for(const id of sec.units)if(/^\d+$/.test(id)&&!P.learned[id])return id;
+  for(const sec of D.sections){if(sec.prem&&!isPro())continue;for(const id of sec.units)if(/^\d+$/.test(id)&&!P.learned[id])return id;}
   return null;
 }
 function todayDeck(){
@@ -508,6 +516,7 @@ function todayDeck(){
 function deckCards(key){
   const A=ALLC();
   if(key==='today')return todayDeck();
+  if(key==='mine')return isPro()?weakCards():[];
   if(key==='all')return A.grammar;
   if(key.startsWith('unit-'))return A.grammar.filter(c=>c.unit===key.slice(5));
   if(key.startsWith('sec-'))return A.grammar.filter(c=>c.sec===key.slice(4));
@@ -558,7 +567,7 @@ function vtabs(a){return '<nav class="tabs" aria-label="Verb lists">'+VT.map(t=>
 function pct(a,b){return b?Math.round(100*a/b):0;}
 const HUES=[222,172,24,340,150,200,46,280];
 function hueOf(slug){const i=D.sections.findIndex(s=>s.slug===slug);return HUES[(i<0?0:i)%HUES.length];}
-function rangeLabel(sec){const a=sec.units;return (a.length>1?'Lessons ':'Lesson ')+(a.length>1?a[0]+'–'+a[a.length-1]:a[0]);}
+function rangeLabel(sec){const a=sec.units;return (a.length>1?'Lessons ':'Lesson ')+(a.length>1?a[0]+'–'+a[a.length-1]:a[0])+(sec.prem?' · Premium':'');}
 function streak(){
   let k=today(),n=0;const met=x=>{const r=P.days[x];return r&&r.s>=(r.g||P.goal)*60;};
   if(!met(k))k=addDays(k,-1);
@@ -587,7 +596,7 @@ function calGrid(y,m,mini){
 function viewHome(){
   const r=todayRec(),g=r.g||P.goal,f=Math.min(1,r.s/(g*60)),A=ALLC(),all=everyCard();
   const due=all.filter(c=>isDue(c.id)).length,nu=nextUnit();
-  const learnedN=Object.keys(P.learned).filter(k=>D.units[k]).length,totalU=Object.keys(D.units).length;
+  const learnedN=Object.keys(P.learned).filter(k=>D.units[k]).length,totalU=Object.keys(D.units).filter(k=>!(D.units[k].prem&&!isPro())).length;
   const now=new Date();const dateStr=now.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'});
   const mon=now.toLocaleString('en',{month:'long',year:'numeric'});
   return '<div class="wrap">'+
@@ -599,23 +608,25 @@ function viewHome(){
   '<li><span><b>Read a lesson.</b> '+(nu?'Next: Lesson '+nu+', '+esc(D.units[nu].title):'Every lesson is marked learned. Well done.')+'</span>'+(nu?'<a class="btn sm" href="#unit-'+nu+'">Open</a>':'')+'</li>'+
   '<li><span><b>Practise verbs.</b> '+A.irr.filter(c=>c.core).length+' of the most common irregular verbs, with sound and a test.</span><a class="btn sm" href="#verbs-irr">Verbs</a></li>'+
   '<li><span><b>Read and listen.</b> Short texts with questions.</span><a class="btn sm" href="#read">Read</a></li>'+
-  '<li><span><b>Test yourself.</b> A quick check-up on one module.</span><a class="btn sm" href="#quiz">Check-ups</a></li></ol>'+
+  weakPlan()+'<li><span><b>Test yourself.</b> A quick check-up on one module.</span><a class="btn sm" href="#quiz">Check-ups</a></li></ol>'+
   '<p class="muted" style="margin:12px 0 0">You do not have to go in order. Open the lesson you need, then mark it learned.</p></section>'+
   (IOS&&!STANDALONE&&!P.tip?'<section class="panel tip"><div class="sbar"><span><b>Add to your Home Screen.</b> Tap Share, then Add to Home Screen. It opens like an app and works offline.</span><span class="row"><a class="btn sm" href="#backup">Show me</a><button class="btn sm" data-act="tipx">Dismiss</button></span></div></section>':'')+
   (backupDue()?'<section class="panel tip"><div class="sbar"><span><b>Keep your progress safe.</b> It is saved only on this device.</span><a class="btn sm" href="#backup">Save a backup</a></div></section>':'')+
   '<section class="panel"><div class="sbar"><h2 style="margin:0">'+esc(mon)+'</h2><a class="btn sm" href="#calendar">Full calendar</a></div><div class="mini-cal" style="margin-top:12px">'+calGrid(now.getFullYear(),now.getMonth(),true)+'</div></section>'+
   '<section><div class="sbar" style="margin-bottom:10px"><h2 style="margin:0">All modules</h2><span class="muted">'+learnedN+' of '+totalU+' lessons learned</span></div><div class="grid">'+
-  D.sections.map(sec=>{const n=sec.units.filter(u=>P.learned[u]).length;return '<a class="tile hue" style="--h:'+hueOf(sec.slug)+'" href="#sec-'+sec.slug+'"><span class="tb">'+esc(rangeLabel(sec))+' &middot; '+esc(sec.level)+'</span><h3>'+esc(sec.name)+'</h3><div class="bar"><i style="width:'+pct(n,sec.units.length)+'%"></i></div><span class="muted">'+n+' of '+sec.units.length+' learned</span></a>';}).join('')+'</div></section>'+
+  D.sections.map(sec=>{const n=sec.units.filter(u=>P.learned[u]).length;return '<a class="tile hue" style="--h:'+hueOf(sec.slug)+'" href="#sec-'+sec.slug+'"><span class="tb">'+esc(rangeLabel(sec))+' &middot; '+esc(sec.level)+'</span><h3>'+esc(sec.name)+'</h3><div class="bar"><i style="width:'+pct(n,sec.units.length)+'%"></i></div><span class="muted">'+(sec.prem&&!isPro()?'Premium: '+sec.units.length+' lessons':n+' of '+sec.units.length+' learned')+'</span></a>';}).join('')+'</div></section>'+
   '<p class="muted">Every lesson is a short summary written for this site. Your progress is saved on this device: see <a href="#backup">Backup &amp; install</a> to keep a copy.</p></div>';
 }
 function viewSec(slug){
   const sec=D.sections.find(s=>s.slug===slug);if(!sec)return viewHome();
+  if(sec.prem&&!isPro())return viewLockedSec(sec);
   return '<div class="wrap hue" style="--h:'+hueOf(sec.slug)+'"><div style="display:grid;gap:8px"><div class="crumb"><a href="#home">Home</a></div><span class="pill" style="justify-self:start">'+esc(rangeLabel(sec))+' &middot; level '+esc(sec.level)+'</span><h1>'+esc(sec.name)+'</h1><p class="muted" style="margin:0">'+esc(sec.blurb||'')+'</p></div>'+
   '<div class="row"><a class="btn primary" href="#cards-sec-'+sec.slug+'">Practise this module\'s cards</a><a class="btn" href="#quiz-'+sec.slug+'">Take the check-up</a></div>'+
   '<ul class="list">'+sec.units.map(id=>{const u=D.units[id];return '<li><div class="main"><a class="t" href="#unit-'+id+'" style="text-decoration:none">'+esc(u.label)+': '+esc(u.title)+'</a><span class="muted">'+u.c.length+' cards'+(P.learned[id]?' &middot; learned':'')+'</span></div>'+(P.learned[id]?'<span class="badge" style="background:var(--good)">Learned</span>':'')+'<a class="btn sm" href="#unit-'+id+'">Open</a></li>';}).join('')+'</ul></div>';
 }
 function viewUnit(id){
   const u=D.units[id];if(!u)return viewHome();
+  if(u.prem&&!isPro()){const ms=D.sections.find(x=>x.slug===u.sec);return viewLocked(u.title,'<div class="crumb"><a href="#home">Home</a> / <a href="#sec-'+u.sec+'">'+esc(ms?ms.name:'Premium')+'</a></div>','This lesson is part of Premium: the rule, examples, practice cards and check-up questions.');}
   const sec=D.sections.find(s=>s.slug===u.sec),ids=[];D.sections.forEach(s=>s.units.forEach(x=>ids.push(x)));
   const i=ids.indexOf(id),prev=ids[i-1],next=ids[i+1];
     return '<div class="wrap hue" style="--h:'+hueOf(sec.slug)+'"><div><div class="crumb"><a href="#home">Home</a> / <a href="#sec-'+sec.slug+'">'+esc(sec.name)+'</a></div>'+
@@ -839,6 +850,9 @@ function cleanP(p){
   o.cards={};Object.keys(p.cards||{}).forEach(k=>{const c=p.cards[k];if(/^[a-z]:/.test(k)&&k.length<120&&c&&isD(c.d)&&Number.isInteger(c.b)&&c.b>=0&&c.b<=6)o.cards[k]={b:c.b,d:c.d,t:num(c.t,9e15)};});
   ['quiz','read'].forEach(f=>{o[f]={};Object.keys(p[f]||{}).forEach(k=>{const r=p[f][k];if(/^[a-z0-9-]{1,60}$/.test(k)&&r&&typeof r==='object')o[f][k]={best:Math.min(100,num(r.best,100)),last:isD(r.last)?r.last:''};});});
   o.words={};Object.keys(p.words||{}).forEach(k=>{const w=p.words[k];if(/^[a-z'’-]{1,40}$/.test(k))o.words[k]={ctx:(w&&typeof w.ctx==='string')?w.ctx.slice(0,200):'',t:num(w&&w.t,9e15),ru:(w&&typeof w.ru==='string')?w.ru.slice(0,120):''};});
+  o.pro=p.pro===1?1:0;
+  ['qd','td'].forEach(f=>{const x=p[f];o[f]=(x&&isD(x.d))?{d:x.d,n:num(x.n,999)}:{d:'',n:0};});
+  o.mis={};Object.keys(p.mis||{}).forEach(k=>{const m=p.mis[k];if(/^u:[0-9]+:[0-9]+$/.test(k)&&m&&typeof m==='object')o.mis[k]={n:Math.max(1,num(m.n,999)),s:num(m.s,9),t:isD(m.t)?m.t:''};});
   return o;
 }
 function importText(text){
@@ -858,7 +872,7 @@ function importFile(file){
   fr.readAsText(file);
 }
 function setTitle(h){
-  const T={cards:'Flashcards',verbs:'Verbs',calendar:'Study calendar',words:'My words',backup:'Backup and install',read:'Read and listen',quiz:'Check-ups','verbs-irr':'Irregular verbs','verbs-test':'Verb test'};
+  const T={cards:'Flashcards',verbs:'Verbs',calendar:'Study calendar',words:'My words',backup:'Backup and install',read:'Read and listen',quiz:'Check-ups',premium:'Premium',mistakes:'Mistakes notebook',speak:'Say it back','verbs-irr':'Irregular verbs','verbs-test':'Verb test'};
   let t='';
   if(h.startsWith('unit-')&&D.units[h.slice(5)]){const u=D.units[h.slice(5)];t=u.label+': '+u.title;}
   else if(h.startsWith('sec-')){const m=D.sections.find(x=>x.slug===h.slice(4));if(m)t=m.name;}
@@ -897,21 +911,25 @@ function qCheck(c,val){
 }
 function quizPool(key){
   const A=ALLC().grammar.filter(qEligible);
+  if(key==='mine')return isPro()?weakCards().filter(qEligible):[];
   if(key==='mixed'){const l=A.filter(c=>P.learned[c.unit]);return l.length>=10?l:A;}
   return A.filter(c=>c.sec===key);
 }
 function viewQuizHub(){
   return '<div class="wrap"><div><h1>Check-ups</h1><p class="muted" style="margin-top:8px">Ten quick questions on one module. Type the missing words. Questions you miss come back in today\'s flashcards.</p></div>'+
-  '<section class="panel"><div class="sbar"><div><div class="eyebrow">Everything</div><h2 style="margin:0">Mixed check-up</h2></div><a class="btn primary" href="#quiz-mixed">Start</a></div><p class="muted" style="margin:10px 0 0">Fifteen questions from the lessons you marked as learned, or from all lessons if you have not marked any yet.</p></section>'+
-  '<section class="panel"><h2>By module</h2><ul class="list">'+D.sections.map(m=>{const n=quizPool(m.slug).length,q=P.quiz[m.slug];return '<li><div class="main"><span class="t">'+esc(m.name)+'</span><span class="muted">Level '+esc(m.level)+' &middot; '+n+' questions'+(q?' &middot; best '+q.best+'%':'')+'</span></div><a class="btn sm'+(n>=4?'':' disabled')+'" href="#quiz-'+m.slug+'">Start</a></li>';}).join('')+'</ul></section></div>';
+  quizStatus()+'<section class="panel"><div class="sbar"><div><div class="eyebrow">Everything</div><h2 style="margin:0">Mixed check-up</h2></div><a class="btn primary" href="#quiz-mixed">Start</a></div><p class="muted" style="margin:10px 0 0">Fifteen questions from the lessons you marked as learned, or from all lessons if you have not marked any yet.</p></section>'+
+  '<section class="panel"><h2>By module</h2><ul class="list">'+D.sections.map(m=>{const n=quizPool(m.slug).length,q=P.quiz[m.slug];return '<li><div class="main"><span class="t">'+esc(m.name)+'</span><span class="muted">'+(m.prem&&!isPro()?'Premium &middot; '+m.units.length+' lessons':'Level '+esc(m.level)+' &middot; '+n+' questions'+(q?' &middot; best '+q.best+'%':''))+'</span></div><a class="btn sm'+(n>=4||(m.prem&&!isPro())?'':' disabled')+'" href="#quiz-'+m.slug+'">'+(m.prem&&!isPro()?'See':'Start')+'</a></li>';}).join('')+'</ul></section></div>';
 }
 function qFull(c){if(qKind(c)==='fill')return rich(c.c[0].replace(/_{3,}/,'['+qAlts(c)[0]+']'));return rich('['+qStrip(c.c[1]).split(/\s*\/\s*/)[0]+']');}
 function viewQuiz(key){
   const mod=D.sections.find(x=>x.slug===key);
-  if(key!=='mixed'&&!mod)return viewQuizHub();
+  if(key==='mine'&&!isPro())return viewNotebook();
+  if(mod&&mod.prem&&!isPro())return viewLockedSec(mod);
+  if(key!=='mixed'&&key!=='mine'&&!mod)return viewQuizHub();
+  if((!S.quiz||S.quiz.key!==key)&&key!=='mine'&&quizLeft()<=0)return quizLocked();
   if(!S.quiz||S.quiz.key!==key)S.quiz={key:key,items:shuffle(quizPool(key)).slice(0,key==='mixed'?15:10),i:0,score:0,miss:[],checked:false,val:'',ok:false};
-  const q=S.quiz,title=key==='mixed'?'Mixed check-up':mod.name;
-  const head='<div class="crumb"><a href="#quiz">Check-ups</a></div><div><span class="pill">'+(key==='mixed'?'All modules':'Level '+esc(mod.level))+'</span><h1 style="margin-top:8px">'+esc(title)+'</h1></div>';
+  const q=S.quiz,title=key==='mixed'?'Mixed check-up':key==='mine'?'My weak spots':mod.name;
+  const head='<div class="crumb"><a href="#quiz">Check-ups</a></div><div><span class="pill">'+(key==='mixed'?'All modules':key==='mine'?'Premium':'Level '+esc(mod.level))+'</span><h1 style="margin-top:8px">'+esc(title)+'</h1></div>';
   if(!q.items.length)return '<div class="wrap">'+head+'<p class="muted">There are no questions here yet.</p></div>';
   if(q.i>=q.items.length){
     const n=q.items.length,pc=Math.round(100*q.score/n);
@@ -929,11 +947,12 @@ function viewQuiz(key){
 }
 function qSubmit(){
   const q=S.quiz;if(!q||q.checked)return;const c=q.items[q.i],inp=$('#qa');
+  if(!q.counted){q.counted=true;if(q.key!=='mine')dayBump('qd');}
   q.val=inp?inp.value.trim():'';q.ok=qCheck(c,q.val);q.checked=true;
   if(q.ok)q.score++;else{q.miss.push(c);rate(c.id,false);}
   bumpDay('c',1);route(true);const b=$('[data-act=qnext]');if(b)b.focus();
 }
-function qOver(){const q=S.quiz;if(!q||!q.checked||q.ok)return;const c=q.items[q.i];q.ok=true;q.score++;q.miss=q.miss.filter(x=>x!==c);rate(c.id,true,true);route(true);const b=$('[data-act=qnext]');if(b)b.focus();}
+function qOver(){const q=S.quiz;if(!q||!q.checked||q.ok)return;const c=q.items[q.i];q.ok=true;q.score++;q.miss=q.miss.filter(x=>x!==c);rate(c.id,true,true);misUndo(c.id);route(true);const b=$('[data-act=qnext]');if(b)b.focus();}
 function qNext(){
   const q=S.quiz;if(!q)return;q.i++;q.checked=false;q.val='';
   if(q.i>=q.items.length){
@@ -1099,9 +1118,10 @@ async function trRun(raw){
   const link='<a class="btn sm" href="'+esc(trGoogle(text,from,to))+'" target="_blank" rel="noopener">Open in Google Translate</a>';
   trLast=null;
   if(navigator.onLine===false){trShow(local+'<p class="muted">You are offline. Translating needs an internet connection. The verb list and your lessons still work.</p><div class="row">'+link+'</div>');return;}
+  if(!isPro()&&trLeft()<=0){trShow(local+'<p class="muted" role="status">You have used today\'s '+PRO.freeTr+' free online translations. They come back tomorrow. <a href="#premium" data-gopro>Premium</a> has no limit. The verb list and Google Translate below still work.</p><div class="row">'+link+'</div>');return;}
   trShow(local+'<p class="muted" role="status">Translating&hellip;</p>');
   try{
-    const res=await trFetch(text,from,to);if(seq!==trSeq)return;
+    const res=await trFetch(text,from,to);if(seq!==trSeq)return;dayBump('td');
     const en=from==='en'?text:res.text,ru=from==='en'?res.text:text,w=isWord(en.trim())?en.trim().toLowerCase():'';
     trLast={w:w,ru:ru};
     const have=w&&P.words[w]&&P.words[w].ru;
@@ -1109,7 +1129,7 @@ async function trRun(raw){
       (res.alts.length?'<ul class="tralts" lang="'+to+'">'+res.alts.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>':'')+
       '<div class="row" style="align-items:center">'+spk(en)+'<span class="muted">Listen to the English</span></div></div>'+
       '<div class="row" style="margin-top:10px">'+(w?'<button class="btn sm primary" data-act="trsave"'+(have?' disabled':'')+'>'+(have?'In My words':'Add to My words')+'</button>':'')+link+'</div>'+
-      '<p class="muted" style="margin:10px 0 0;font-size:14px">Machine translation can be wrong, especially for short words and idioms.</p>');
+      '<p class="muted" style="margin:10px 0 0;font-size:14px">Machine translation can be wrong, especially for short words and idioms.</p>'+trNote());
   }catch(e){
     if(seq!==trSeq)return;
     const msg=(e&&e.message==='quota')?'The free translator has reached its limit for today. Try again tomorrow, or use Google Translate.':'The translator did not answer. Check your connection and try again, or use Google Translate.';
@@ -1154,10 +1174,11 @@ function renderSide(){
   const h=(location.hash||'#home').slice(1)||'home';
   const cur=h.startsWith('unit-')?h.slice(5):null,curSec=h.startsWith('sec-')?h.slice(4):(cur&&D.units[cur]?D.units[cur].sec:null);
   const due=everyCard().filter(c=>isDue(c.id)).length;
-  const nav=[['home','Home'],['cards','Flashcards'+(due?' <span class="badge">'+due+'</span>':'')],['read','Read &amp; listen'],['quiz','Check-ups'],['verbs','Verbs'],['calendar','Calendar'],['words','My words'],['backup','Backup &amp; install']];
+  const pb=isPro()?'':' <span class="badge pr">Premium</span>';
+  const nav=[['home','Home'],['cards','Flashcards'+(due?' <span class="badge">'+due+'</span>':'')],['read','Read &amp; listen'],['quiz','Check-ups'],['verbs','Verbs'],['calendar','Calendar'],['words','My words'],['mistakes','Mistakes notebook'+pb],['speak','Say it back'+pb],['premium','Premium'],['backup','Backup &amp; install']];
   $('#side').innerHTML='<div class="nav1">'+nav.map(n=>'<a href="#'+n[0]+'"'+((h===n[0]||(n[0]==='verbs'&&h.startsWith('verbs-'))||(n[0]==='cards'&&h.startsWith('cards-'))||(n[0]==='read'&&h.startsWith('read-'))||(n[0]==='quiz'&&h.startsWith('quiz-')))?' aria-current="page"':'')+'>'+n[1]+'</a>').join('')+'</div><div class="navhead">Lessons</div>'+
-  D.sections.map(sec=>{const n=sec.units.filter(u=>P.learned[u]).length;const op=S.open.has(sec.slug)||sec.slug===curSec;
-    return '<details class="sec hue" style="--h:'+hueOf(sec.slug)+'" data-slug="'+sec.slug+'"'+(op?' open':'')+'><summary><span class="nm"><i class="dot"></i>'+esc(sec.name)+'</span><span class="count">'+n+'/'+sec.units.length+'</span></summary><ul>'+sec.units.map(id=>{const u=D.units[id];return '<li><a href="#unit-'+id+'"'+(id===cur?' aria-current="page"':'')+'><span class="num">'+esc(id)+'</span><span>'+esc(u.title)+'</span>'+(P.learned[id]?'<span class="ck">'+IC.ck+'</span>':'')+'</a></li>';}).join('')+'</ul></details>';}).join('')+'<div class="sidefoot"><a href="index.html">About</a><a href="privacy.html">Privacy</a></div>';
+  D.sections.map(sec=>{const lk=sec.prem&&!isPro();const n=sec.units.filter(u=>P.learned[u]).length;const op=S.open.has(sec.slug)||sec.slug===curSec;
+    return '<details class="sec hue" style="--h:'+hueOf(sec.slug)+'" data-slug="'+sec.slug+'"'+(op?' open':'')+'><summary><span class="nm"><i class="dot"></i>'+esc(sec.name)+'</span><span class="count">'+(lk?'Premium':n+'/'+sec.units.length)+'</span></summary><ul>'+(lk?'<li><a href="#sec-'+sec.slug+'"><span class="num"></span><span>See what is inside</span></a></li>':sec.units.map(id=>{const u=D.units[id];return '<li><a href="#unit-'+id+'"'+(id===cur?' aria-current="page"':'')+'><span class="num">'+esc(id)+'</span><span>'+esc(u.title)+'</span>'+(P.learned[id]?'<span class="ck">'+IC.ck+'</span>':'')+'</a></li>';}).join(''))+'</ul></details>';}).join('')+'<div class="sidefoot"><a href="index.html">About</a><a href="privacy.html">Privacy</a></div>';
 }
 function revealActive(){const a=$('#side [aria-current="page"][href^="#unit-"]'),s=$('#side');if(!a||!s)return;const ar=a.getBoundingClientRect(),sr=s.getBoundingClientRect();if(ar.top<sr.top+8||ar.bottom>sr.bottom-8)s.scrollTop+=ar.top-sr.top-sr.height/3;}
 function route(keep){
@@ -1185,6 +1206,9 @@ function route(keep){
   else if(h.startsWith('quiz-'))html=viewQuiz(h.slice(5));
   else if(h==='read')html=viewReadHub();
   else if(h.startsWith('read-'))html=viewRead(h.slice(5));
+  else if(h==='premium')html=viewPremium();
+  else if(h==='mistakes')html=viewNotebook();
+  else if(h==='speak')html=viewSpeak();
   else html=viewHome();
   main.innerHTML=nudgeHtml(h)+html;setTitle(h);
   if(h.startsWith('cards-'))renderSess();
@@ -1204,7 +1228,7 @@ function search(q){
   if(q.length<2){box.hidden=true;return;}
   const terms=q.split(/\s+/);const hit=s=>terms.every(t=>s.includes(t));
   const out=[];
-  Object.keys(D.units).forEach(id=>{const u=D.units[id];if(hit((u.label+' '+u.title+' '+u.t+' '+u.e.join(' ')).toLowerCase()))out.push(['#unit-'+id,u.label,u.title]);});
+  Object.keys(D.units).forEach(id=>{const u=D.units[id];if(hit((u.prem&&!isPro()?u.label+' '+u.title:u.label+' '+u.title+' '+u.t+' '+u.e.join(' ')).toLowerCase()))out.push(['#unit-'+id,u.label,u.title]);});
   D.irregular.forEach(g=>g.verbs.forEach(v=>{if(hit((v.base+' '+v.past+' '+v.pp+' '+v.ru).toLowerCase()))out.push(['#verbs-irr','Verb',v.base+', '+v.past+', '+v.pp+(v.ru?' ('+v.ru+')':''),'irr:'+v.base]);}));
   D.phrasal.forEach(r=>{if(hit((r.v+' '+r.mean).toLowerCase()))out.push(['#verbs-phrasal','Phrasal',r.v+': '+r.mean,'phrasal:'+r.v]);});
   D.prep.forEach(r=>{if(hit(r.p.toLowerCase()))out.push(['#verbs-prep','Preposition',r.p,'prep:'+r.p]);});
@@ -1256,6 +1280,10 @@ document.addEventListener('click',e=>{
     if(a==='good'){answer(true);return;}
     if(a==='restart'){S.sess=null;route();return;}
     if(a==='export'){doExport();return;}
+    if(a==='prooff'){if(confirm('Turn off Premium on this device? You can unlock it again with your code.')){P.pro=0;markDirty();flush();_all=null;route();}return;}
+    if(a==='spkgo'){spkGo();return;}
+    if(a==='spknext'){if(S.spk){S.spk.i++;S.spk.res=null;route(true);}return;}
+    if(a==='spkagain'){S.spk=null;route();return;}
     if(a==='qnext'){qNext();return;}
     if(a==='qover'){qOver();return;}
     if(a==='qagain'){S.quiz=null;route();return;}
@@ -1310,6 +1338,7 @@ document.addEventListener('input',e=>{
   else if(t.id==='lq'){const k=location.hash.slice(7);S.lf[k]=t.value;$('#list').innerHTML=listBody(k);}
 });
 document.addEventListener('submit',e=>{
+  if(e.target.id==='proForm'){e.preventDefault();proUnlock($('#proCode').value);return;}
   if(e.target.id==='qform'){e.preventDefault();qSubmit();return;}
   if(e.target.id==='trForm'){e.preventDefault();trRun($('#trIn').value);return;}
   if(e.target.id==='addw'){e.preventDefault();const v=$('#neww').value.trim().toLowerCase().replace(/[^a-z'’-]/g,'');if(v){P.words[v]=P.words[v]||{ctx:'',t:Date.now()};markDirty();route(true);}}
@@ -1342,6 +1371,173 @@ $('#scrim').addEventListener('click',closeDrawer);
 $('#main').addEventListener('scroll',()=>{$('#pop').hidden=true;},{passive:true});
 addEventListener('hashchange',()=>route());
 try{if(window.speechSynthesis)speechSynthesis.getVoices();}catch(e){}
+
+
+/* ---------- premium: a soft gate, because there are no accounts yet ---------- */
+const PRO={freeQuiz:3,freeTr:5,salt:'grammar-daily|',pay:'',hashes:["1e1d44e12e5e92f5b729fd1aa02319eb9a7a9a02549ed3acc14e35cc4b0c57c9", "5a6b40bd0bd3c31909b2ac93f4129a21c57c22ffaf1360e160b5250a6e2dd946", "5d95d6967e6d9d4dc8026ef06c440c39ba6a1264d3f89008d4097ea9a72fccdd", "739c694f40463bec6d6bb6f2854bce0f643c3f6bf8890680861c8572c67da9d2", "74aafe4b0e36dc5d35c244ebb5fd2a2675bb50cc5e748e582d28f6809ebc952d", "862fb79990ab58dee7333bdd49054cdaf6f3d487d5e9bb894f7c4d7ecb15f0c3", "9cc7b87a4c7a2e959aa01f869a3f3b4a1daca1c5a69eaf69c2077426ad0d6ea0", "c5276f4bfd8092fdf3702d18df5aa0339b96bc7b96badf45ca4e19ccb5277aa2", "e0158e2ada57ac8f0109379eace1ab014de6e06cc853e5c9582ff7c742d176a9", "ebbd017c8f9dc4e7a79a1f71d95613ae302bcdc5d561fab9e65cb0aa8b8e8fc8"]};
+const isPro=()=>P.pro===1;
+function dayCount(f){const x=P[f];return x&&x.d===today()?x.n:0;}
+function dayBump(f){const x=P[f];if(!x||x.d!==today())P[f]={d:today(),n:1};else x.n++;markDirty();}
+const quizLeft=()=>isPro()?99:Math.max(0,PRO.freeQuiz-dayCount('qd'));
+const trLeft=()=>isPro()?99:Math.max(0,PRO.freeTr-dayCount('td'));
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  const mp=Math.pow,mw=mp(2,32);let res='';
+  const words=[],bits=ascii.length*8;let hash=[],k=[],pc=0;const isC={};
+  for(let c=2;pc<64;c++){if(!isC[c]){for(let i=0;i<313;i+=c)isC[i]=c;hash[pc]=(mp(c,.5)*mw)|0;k[pc++]=(mp(c,1/3)*mw)|0;}}
+  ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+  for(let i=0;i<ascii.length;i++){const j=ascii.charCodeAt(i);if(j>>8)return '';words[i>>2]|=j<<((3-i)%4)*8;}
+  words[words.length]=((bits/mw)|0);words[words.length]=bits;
+  for(let j=0;j<words.length;){
+    const w=words.slice(j,j+=16),oh=hash;hash=hash.slice(0,8);
+    for(let i=0;i<64;i++){
+      const w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      const t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(let i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;
+  }
+  for(let i=0;i<8;i++)for(let j=3;j+1;j--){const b=(hash[i]>>(j*8))&255;res+=((b<16)?'0':'')+b.toString(16);}
+  return res;
+}
+function proUnlock(raw){
+  const c=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(c.length<8){toast('Type the whole code.');return;}
+  if(PRO.hashes.includes(sha256(PRO.salt+c))){P.pro=1;markDirty();flush();_all=null;toast('Premium is on. Thank you!');route();}
+  else toast('That code was not recognised. Check it and try again.');
+}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-gopro]');if(a)closeTr();});
+const PROF=[['Mistakes notebook','Every question you miss is saved. See your weak spots by topic, then practise only those.'],
+  ['Say it back','Say a sentence out loud and see which words came through clearly.'],
+  ['Advanced grammar','Extra lessons at level B2, each with examples, cards and check-up questions.'],
+  ['No daily limits','As many check-ups and online translations as you like.']];
+function viewLocked(title,crumb,msg,extra){
+  return '<div class="wrap"><div>'+crumb+'<span class="pill">Premium</span><h1 style="margin-top:8px">'+esc(title)+'</h1></div><section class="panel"><p style="margin:0">'+msg+'</p>'+(extra||'')+'<div class="row" style="margin-top:14px"><a class="btn primary" href="#premium">See Premium</a><a class="btn" href="#home">Back to Home</a></div></section></div>';
+}
+function viewLockedSec(sec){
+  return viewLocked(sec.name,'<div class="crumb"><a href="#home">Home</a></div>',esc(sec.blurb||'')+' This module is part of Premium: '+sec.units.length+' lessons, each with examples, practice cards and check-up questions.','<ul class="exs" style="margin-top:12px">'+sec.units.map(id=>'<li><span>'+esc(D.units[id].title)+'</span></li>').join('')+'</ul>');
+}
+function quizLocked(){
+  return viewLocked('Check-ups','<div class="crumb"><a href="#quiz">Check-ups</a></div>','You have used today\'s '+PRO.freeQuiz+' free check-ups. They come back tomorrow. Lessons, flashcards, verbs and reading have no limit, so keep going there. Premium removes the check-up limit.');
+}
+function quizStatus(){
+  return isPro()?'':'<p class="muted" style="margin:0">Free plan: '+quizLeft()+' of '+PRO.freeQuiz+' check-ups left today. <a href="#premium">Premium</a> has no limit.</p>';
+}
+function trNote(){
+  return isPro()?'':'<p class="muted" style="margin:6px 0 0;font-size:14px">'+trLeft()+' free online translation'+(trLeft()===1?'':'s')+' left today. <a href="#premium" data-gopro>Premium</a> has no limit.</p>';
+}
+function viewPremium(){
+  const on=isPro();
+  return '<div class="wrap"><div><h1>Premium</h1><p class="muted" style="margin-top:8px">'+(on?'Premium is on for this device. Thank you for supporting Grammar Daily.':'Lessons, flashcards, verbs, reading and your daily goal stay free. Premium adds tools that adapt to you.')+'</p></div>'+
+  '<section class="panel"><h2>What Premium includes</h2><ul class="exs">'+PROF.map(f=>'<li><span><b>'+f[0]+'.</b> '+f[1]+'</span></li>').join('')+'</ul></section>'+
+  (on?'<section class="panel"><h2>Your plan</h2><p class="muted" style="margin:0 0 12px">Premium is unlocked on this device.</p><button class="btn" data-act="prooff">Turn off Premium on this device</button></section>'
+  :'<section class="panel"><h2>Have an access code?</h2><form id="proForm" class="row" autocomplete="off"><label for="proCode" class="vh">Access code</label><input class="fin" id="proCode" placeholder="GD-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" style="max-width:100%;width:300px"><button class="btn primary" type="submit">Unlock</button></form><p class="muted" style="margin:10px 0 0">Codes come from the site owner. The code is checked on this device and nothing is sent anywhere.</p></section>'+
+   '<section class="panel"><h2>The free plan</h2><p class="muted" style="margin:0 0 12px">'+PRO.freeQuiz+' check-ups and '+PRO.freeTr+' online translations a day. Today you have '+quizLeft()+' check-ups and '+trLeft()+' translations left. Both reset tomorrow.</p><div class="row">'+(PRO.pay?'<a class="btn primary" href="'+esc(PRO.pay)+'" target="_blank" rel="noopener">Get Premium</a>':'<button class="btn" type="button" disabled>Online payment is not open yet</button>')+'</div></section>')+'</div>';
+}
+
+/* mistakes notebook */
+function misMark(id,good){
+  if(!/^u:/.test(id))return;
+  const m=P.mis[id];
+  if(!good){P.mis[id]={n:(m?m.n:0)+1,s:0,t:today()};return;}
+  if(m)m.s=(m.s||0)+1;
+}
+function misUndo(id){const m=P.mis[id];if(!m)return;m.n=Math.max(0,m.n-1);if(!m.n)delete P.mis[id];}
+function weakCards(){
+  const by={};ALLC().grammar.forEach(c=>{by[c.id]=c;});
+  return Object.keys(P.mis).filter(id=>by[id]&&(P.mis[id].s||0)<2).sort((a,b)=>P.mis[b].n-P.mis[a].n||((P.mis[b].t||'')>(P.mis[a].t||'')?1:-1)).map(id=>by[id]);
+}
+function weakPlan(){
+  if(!isPro())return '';const n=weakCards().length;if(!n)return '';
+  return '<li><span><b>Fix your weak spots.</b> '+n+' question'+(n===1?'':'s')+' you missed, collected in your notebook.</span><a class="btn sm" href="#mistakes">Practise</a></li>';
+}
+function viewNotebook(){
+  const crumb='<div class="crumb"><a href="#home">Home</a></div>',all=Object.keys(P.mis).length;
+  if(!isPro())return viewLocked('Mistakes notebook',crumb,'Every question you miss in a check-up or in flashcards is being saved on this device'+(all?' ('+all+' so far)':'')+'. Premium shows them by topic and builds short practice sets from only those questions.');
+  const weak=weakCards(),fixed=Math.max(0,all-weak.length),byU={};
+  weak.forEach(c=>{(byU[c.unit]=byU[c.unit]||[]).push(c);});
+  const score=u=>byU[u].reduce((n,c)=>n+P.mis[c.id].n,0),units=Object.keys(byU).sort((a,b)=>score(b)-score(a)).slice(0,8),typed=weak.filter(qEligible).length;
+  return '<div class="wrap"><div>'+crumb+'<span class="pill">Premium</span><h1 style="margin-top:8px">Mistakes notebook</h1><p class="muted" style="margin-top:8px">Questions you miss are saved here. Get one right twice in a row and it leaves your weak spots.</p></div>'+
+  '<section class="panel"><div class="sbar"><div><div class="eyebrow">Right now</div><p style="font:800 34px var(--display);margin:4px 0 0">'+weak.length+' weak spot'+(weak.length===1?'':'s')+'</p><span class="muted">'+fixed+' fixed so far</span></div><div class="row">'+(typed?'<a class="btn primary" href="#quiz-mine">Practise by typing</a>':'')+(weak.length?'<a class="btn" href="#cards-mine">Review as flashcards</a>':'')+'</div></div></section>'+
+  (weak.length?units.map(u=>'<section class="panel"><div class="sbar"><h2 style="margin:0">'+esc(D.units[u].label)+': '+esc(D.units[u].title)+'</h2><a class="btn sm" href="#unit-'+u+'">Read the lesson</a></div><ul class="exs">'+byU[u].slice(0,3).map(c=>'<li><span>'+rich(c.c[0])+' <b>'+esc(c.c[1])+'</b> <span class="muted">missed '+P.mis[c.id].n+' time'+(P.mis[c.id].n===1?'':'s')+'</span></span></li>').join('')+'</ul></section>').join('')
+  :'<section class="panel"><p class="muted" style="margin:0">No weak spots yet. Take a check-up: every question you miss is added here by itself.</p><div class="row" style="margin-top:12px"><a class="btn primary" href="#quiz">Check-ups</a></div></section>')+'</div>';
+}
+
+/* say it back */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUMW={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',thirteen:'13',fourteen:'14',fifteen:'15',sixteen:'16',seventeen:'17',eighteen:'18',nineteen:'19',twenty:'20'};
+const CONTR={"i'm":'i am',"you're":'you are',"we're":'we are',"they're":'they are',"he's":'he is',"she's":'she is',"it's":'it is',"that's":'that is',"there's":'there is',"don't":'do not',"doesn't":'does not',"didn't":'did not',"isn't":'is not',"aren't":'are not',"wasn't":'was not',"weren't":'were not',"haven't":'have not',"hasn't":'has not',"hadn't":'had not',"won't":'will not',"can't":'can not',"cannot":'can not',"couldn't":'could not',"shouldn't":'should not',"wouldn't":'would not',"i've":'i have',"you've":'you have',"we've":'we have',"they've":'they have',"i'll":'i will',"you'll":'you will',"we'll":'we will',"they'll":'they will',"i'd":'i would',"let's":'let us',"mustn't":'must not',"needn't":'need not'};
+function spkToks(w){
+  let t=String(w).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,'').trim();
+  if(!t)return [];
+  if(CONTR[t])t=CONTR[t];
+  return t.split(' ').map(x=>NUMW[x]||x);
+}
+function spkScore(target,heard){
+  const disp=target.split(/\s+/).filter(Boolean),A=[],owner=[];
+  disp.forEach((w,i)=>spkToks(w).forEach(t=>{A.push(t);owner.push(i);}));
+  const B=[];String(heard).split(/\s+/).forEach(w=>spkToks(w).forEach(t=>B.push(t)));
+  const n=A.length,m=B.length,L=[];for(let i=0;i<=n;i++){L.push(new Array(m+1).fill(0));}
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Array(disp.length).fill(true);let i=0,j=0;
+  while(i<n&&j<m){if(A[i]===B[j]){i++;j++;}else if(L[i+1][j]>=L[i][j+1]){hit[owner[i]]=false;i++;}else j++;}
+  for(;i<n;i++)hit[owner[i]]=false;
+  const ok=hit.filter(Boolean).length;
+  return {words:disp,hit:hit,pc:disp.length?Math.round(100*ok/disp.length):0,heard:String(heard)};
+}
+function spkBest(target,alts){let best=null;alts.forEach(a=>{const r=spkScore(target,a);if(!best||r.pc>best.pc)best=r;});return best;}
+function spkSentences(){
+  const out=[];
+  D.sections.forEach(sec=>{if(sec.prem&&!isPro())return;sec.units.forEach(id=>D.units[id].e.forEach(e=>{
+    const t=e.replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim(),n=t.split(' ').length;
+    if(n>=3&&n<=12&&!/[—→()\/]/.test(t)&&/^[A-Z]/.test(t)&&!/^[A-Za-z ]+:/.test(t))out.push({t:t,u:id});
+  }));});
+  return out;
+}
+function spkTarget(q,s){
+  if(!q.res)return esc(s.t);
+  return q.res.words.map((w,i)=>'<span class="sw '+(q.res.hit[i]?'ok':'miss')+'">'+esc(w)+'</span>').join(' ');
+}
+function viewSpeak(){
+  const crumb='<div class="crumb"><a href="#home">Home</a></div>';
+  if(!isPro())return viewLocked('Say it back',crumb,'Read a sentence aloud and see which words came through clearly. The sentences come from the lessons, and you can listen to each one first.');
+  if(!S.spk)S.spk={list:shuffle(spkSentences()).slice(0,10),i:0,res:null,busy:false,tot:0,n:0};
+  const q=S.spk,head='<div>'+crumb+'<span class="pill">Premium</span><h1 style="margin-top:8px">Say it back</h1></div>';
+  if(q.i>=q.list.length){
+    const avg=q.n?Math.round(q.tot/q.n):0;
+    return '<div class="wrap">'+head+'<section class="panel"><div class="eyebrow">Your round</div><p style="font:800 44px var(--display);margin:6px 0">'+avg+'%</p><p class="muted" style="margin:0">Average of the words that came through clearly, over '+q.n+' sentence'+(q.n===1?'':'s')+'.</p></section><div class="row"><button class="btn primary" data-act="spkagain">Another round</button><a class="btn" href="#home">Home</a></div></div>';
+  }
+  const s=q.list[q.i];
+  return '<div class="wrap">'+head+'<div class="bar"><i style="width:'+Math.round(100*q.i/q.list.length)+'%"></i></div><p class="muted" style="margin:0">Sentence '+(q.i+1)+' of '+q.list.length+'</p>'+
+  '<section class="panel qcard"><div class="big" id="spkTarget">'+spkTarget(q,s)+'</div><div class="row" style="margin-top:12px">'+spk(s.t)+slowBtn(s.t)+'<a class="btn sm" href="#unit-'+s.u+'">Open the lesson</a></div>'+
+  (SR?'<div class="row" style="margin-top:16px"><button class="btn primary" id="spkGo" data-act="spkgo"'+(q.busy?' disabled':'')+'>'+(q.busy?'Listening…':q.res?'Try again':'Say it')+'</button><button class="btn" data-act="spknext">'+(q.res?'Next sentence':'Skip')+'</button></div>'
+   :'<p class="muted" style="margin-top:14px">This browser cannot listen to you. Try Safari on iPhone, or Chrome on Android or a computer. You can still listen and repeat.</p><div class="row"><button class="btn" data-act="spknext">Next sentence</button></div>')+
+  (q.res?'<div class="fb '+(q.res.pc>=80?'ok':'no')+'" role="status"><b>'+q.res.pc+'% of the words came through.</b> '+(q.res.pc>=80?'Well said.':'Words in red were not heard. Listen again, then try once more.')+(q.res.heard?' <span class="muted">I heard: <i>'+esc(q.res.heard)+'</i></span>':'')+'</div>':'')+
+  '<p class="muted" style="margin:14px 0 0;font-size:14px">Your browser does the listening. Tap Say it, allow the microphone, then say the sentence.</p></section></div>';
+}
+let spkRec=null;
+function spkGo(){
+  const q=S.spk;if(!q||q.busy)return;
+  if(!SR){toast('This browser cannot listen to you.');return;}
+  stopAll();
+  const s=q.list[q.i];let r,got=false,err='';
+  try{r=new SR();}catch(e){toast('Could not start listening.');return;}
+  spkRec=r;r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;r.continuous=false;
+  r.onresult=e=>{
+    const res=e.results&&e.results[0];if(!res)return;
+    const alts=[];for(let i=0;i<res.length;i++)alts.push(res[i].transcript);
+    q.res=spkBest(s.t,alts);got=true;q.tot+=q.res.pc;q.n++;
+  };
+  r.onerror=e=>{err=e&&e.error||'';};
+  r.onend=()=>{
+    q.busy=false;spkRec=null;
+    if(!got)toast(err==='not-allowed'||err==='service-not-allowed'?'The microphone is blocked. Allow it for this site, then try again. On iPhone, open the site in Safari rather than from the Home Screen icon.':'I did not hear anything. Try again.');
+    route(true);
+  };
+  q.res=null;
+  try{r.start();q.busy=true;route(true);}catch(e){q.busy=false;toast('Could not start listening.');}
+}
 
 /* ---------- boot ---------- */
 loadLocal();
