@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://apex-legend-end.github.io/grammar-daily/sitemap.xml
+Sitemap: https://grammar-daily.github.io/sitemap.xml
