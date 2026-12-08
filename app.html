@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-b+qexVPUHHqvVBY9KpuLvOKeomTPWYkVrh9Mdo4Db8k=' 'sha256-0JYB6Zw142IRK+808AMyh4vacb8gjZ21YA1NKeP05w0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-b+qexVPUHHqvVBY9KpuLvOKeomTPWYkVrh9Mdo4Db8k=' 'sha256-7ru7+8aNFjXQrh/B0f0ao8YuXM1r0iiIwiHdBqZJuqA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1208,7 +1208,7 @@ document.addEventListener('selectionchange',()=>{
   if(t&&t.length<=TR.max&&!(n&&n.closest&&n.closest('#trDlg,input,textarea')))trSel={t:t,at:Date.now()};
 });
 $('#trDlg').addEventListener('close',()=>{trSeq++;if(trFrom&&trFrom.isConnected&&trFrom.focus)trFrom.focus();trFrom=null;});
-$('#trDlg').addEventListener('click',e=>{if(e.target===$('#trDlg'))closeTr();});
+$('#trDlg').addEventListener('click',e=>{if(e.target===$('#trDlg')){closeTr();const b=document.querySelector('a.brand');if(b){const r=b.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)b.click();}}});
 $('#trIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();trRun($('#trIn').value);}});
 $('#trBtn').addEventListener('click',()=>{const sel=trSelection();if(sel)trSel={t:'',at:0};openTr(sel||undefined,!!sel);});
 
@@ -1449,8 +1449,8 @@ function proUnlock(raw){
   const c=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(c.length<8){toast('Type the whole code.');return;}
   if(PRO.hashes.includes(sha256(PRO.salt+c))){P.pro=1;markDirty();flush();_all=null;toast('Premium is on. Thank you!');route();if(AU)redeemRemote(c);}
-  else if(AU){redeemRemote(c).then(ok=>{if(ok){P.pro=1;markDirty();flush();_all=null;toast('Premium is on. Thank you!');route();}else toast('That code was not recognised. Check it and try again.');});}
-  else toast('That code was not recognised. Check it and try again.');
+  else if(AU){redeemRemote(c).then(ok=>{if(ok){P.pro=1;markDirty();flush();_all=null;toast('Premium is on. Thank you!');route();}else toast('That code was not recognised. Codes look like GD-XXXX-XXXX-XXXX-XXXX. If yours is shorter, it is an old one: ask for a new code.');});}
+  else toast('That code was not recognised. Codes look like GD-XXXX-XXXX-XXXX-XXXX. If yours is shorter, it is an old one: ask for a new code.');
 }
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-gopro]');if(a)closeTr();});
 const PROF=[['Mistakes notebook','Every question you miss is saved. See your weak spots by topic, then practise only those.'],
@@ -1801,7 +1801,15 @@ authLoad();
 applySettings();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(D&&location.hash==='#backup')route(true);});
 addEventListener('appinstalled',()=>{deferredInstall=null;toast('Installed.');});
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.register('sw.js').then(r=>{try{r.update();}catch(e){}}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!had||done)return;done=true;
+    const go=()=>{const a=document.activeElement;if((a&&/^(input|textarea)$/i.test(a.tagName)&&a.value)||/^#(quiz|cards)-/.test(location.hash)){setTimeout(go,8000);return;}try{flush();}catch(e){}location.reload();};
+    go();
+  });
+});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 fetch('data.json').then(r=>{if(!r.ok)throw new Error('data');return r.json();}).then(recs=>{
   D=buildData(recs);
