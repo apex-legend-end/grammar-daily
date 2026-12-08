@@ -58,19 +58,25 @@ insert into public.access_codes (hash) values
   ('ebbd017c8f9dc4e7a79a1f71d95613ae302bcdc5d561fab9e65cb0aa8b8e8fc8')
 on conflict do nothing;
 
--- 4. Redeem a code: signed-in people only, at most 10 wrong guesses an hour
+-- 4. Redeem a code: signed-in people only, at most 10 wrong guesses an hour, one account per code
 create or replace function public.redeem_code(code text)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare
   uid uuid := auth.uid();
   norm text;
   h text;
+  found boolean;
+  owner uuid;
 begin
   if uid is null then return false; end if;
+  -- one guess at a time per person, so many guesses sent at once cannot get past the limit
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(uid::text, 0));
   if (select count(*) from public.code_attempts where user_id = uid and at > now() - interval '1 hour') >= 10 then return false; end if;
   norm := upper(regexp_replace(coalesce(code, ''), '[^A-Za-z0-9]', '', 'g'));
   h := encode(extensions.digest('grammar-daily|' || norm, 'sha256'), 'hex');
-  if length(norm) < 8 or length(norm) > 40 or not exists (select 1 from public.access_codes where hash = h) then
+  select true, first_user into found, owner from public.access_codes where hash = h;
+  -- a code belongs to the first account that uses it: it cannot be passed on to a second account
+  if length(norm) < 8 or length(norm) > 40 or not coalesce(found, false) or (owner is not null and owner <> uid) then
     insert into public.code_attempts (user_id) values (uid);
     delete from public.code_attempts where at < now() - interval '1 day';
     return false;

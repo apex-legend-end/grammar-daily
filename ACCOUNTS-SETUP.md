@@ -18,9 +18,15 @@ The site already contains the sign-in code. It stays hidden until you give it a 
 - Authentication, Attack Protection: turn on CAPTCHA (Cloudflare Turnstile is free) once real people use it.
 - Authentication, Sign In / Providers, Email: keep "Email OTP expiration" short (the default of one hour is fine) and the code length at 6.
 - Authentication, Sessions: leave refresh token rotation on (it is by default).
+- Authentication, Rate Limits: leave Supabase's limits on sign-in and email codes at their defaults, or lower them. The app also asks people to wait a minute between code emails and stops after five wrong codes, but only Supabase's own limits stop someone who is not using the app.
+- Authentication, URL Configuration: keep the Redirect URLs list to your own addresses only. A sign-in can only come back to a listed address.
+- Project Settings, API: never put the `service_role` key in the site, in this repository, or in a message. The site only ever needs the anon key.
+- Do not turn off row-level security on any table. The SQL leaves it on and the app depends on it.
 
 ## How it keeps people separate
 
 - Each person's progress is one row, tied to their account id. Row-level security means the database itself refuses to show or change any other row, even if someone edits the app in their browser.
 - The app also remembers on the device which account the saved progress belongs to. If someone else signs in on the same device, the earlier person's progress is not mixed into theirs, and signing out removes the progress from that device (it stays in the account).
-- Premium on an account is stored in a table that people can read but not write. Only the `redeem_code` function can switch it on, and it allows ten wrong guesses an hour.
+- Premium on an account is stored in a table that people can read but not write. Only the `redeem_code` function can switch it on. It allows ten wrong guesses an hour (even when many guesses arrive at the same moment), and a code works for one account only.
+- This was tested against a real PostgreSQL database with the same row rules: another person's progress could not be read, changed, deleted or replaced, Premium could not be switched on by hand, and the secret tables could not be read.
+- Premium lessons are still delivered to every browser, because the lesson file is public. The code and account only switch Premium on in the app. That is fine for a free early version. Before taking payments, the Premium lessons should move into a table that only paying accounts can read (ask me and I will build it).

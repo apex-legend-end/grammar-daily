@@ -1,7 +1,7 @@
 /* Grammar Daily service worker. Makes the site work offline.
    Pages and lesson data: try the network first (so updates show up), fall back to the saved copy.
-   Fonts and icons: saved copy first. Build: 3f02297d9c */
-const CACHE = 'grammar-daily-3f02297d9c';
+   Fonts and icons: saved copy first. Build: d092b42ae3 */
+const CACHE = 'grammar-daily-d092b42ae3';
 const abs = p => new URL(p, self.registration.scope).href;
 const SHELL = ['./', 'index.html', 'app.html', 'privacy.html', 'terms.html', 'refund.html', 'cookies.html', 'licenses.html', '404.html', 'data.json', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/bricolage-grotesque-latin-600-normal.woff2', 'fonts/bricolage-grotesque-latin-800-normal.woff2',
@@ -22,7 +22,7 @@ async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
     const r = await withTimeout(fetch(req), 4000);
-    if (r && r.ok) cache.put(req, r.clone());
+    if (r && r.ok && r.type === 'basic') { const u = new URL(req.url); cache.put(u.origin + u.pathname, r.clone()); }
     return r;
   } catch (err) {
     const hit = await cache.match(req, { ignoreSearch: true });
@@ -40,7 +40,7 @@ async function cacheFirst(req) {
   const hit = await cache.match(req);
   if (hit) return hit;
   const r = await fetch(req);
-  if (r && r.ok) cache.put(req, r.clone());
+  if (r && r.ok && r.type === 'basic') cache.put(req, r.clone());
   return r;
 }
 self.addEventListener('fetch', e => {

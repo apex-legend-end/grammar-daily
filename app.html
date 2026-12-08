@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-b+qexVPUHHqvVBY9KpuLvOKeomTPWYkVrh9Mdo4Db8k=' 'sha256-/WnvRXGrgWRvVPEahOKidnWo/3PO7IAwpyaXnbkCgTk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -322,7 +322,7 @@ const IC={spk:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 ck:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>'};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function plain(s){return esc(s).replace(/_{3,}/g,'<span class="blank"></span>');}
-function words(s){return String(s).split(/([A-Za-z][A-Za-z’'-]*)/).map((p,i)=>{if(i%2){const mine=P.words&&P.words[p.toLowerCase()]?' mine':'';return '<span class="w'+mine+'">'+esc(p)+'</span>';}return plain(p);}).join('');}
+function words(s){return String(s).split(/([A-Za-z][A-Za-z’'-]*)/).map((p,i)=>{if(i%2){const mine=P.words&&Object.prototype.hasOwnProperty.call(P.words,p.toLowerCase())?' mine':'';return '<span class="w'+mine+'">'+esc(p)+'</span>';}return plain(p);}).join('');}
 function rich(s){return String(s).split(/(\[[^\]]+\])/).map(p=>(p[0]==='['&&p.slice(-1)===']')?'<u class="k">'+words(p.slice(1,-1))+'</u>':words(p)).join('');}
 function speakable(s){return String(s).replace(/\[|\]/g,'').replace(/_{3,}/g,' blank ').replace(/\s*→\s*/g,' to ').replace(/\s\/\s/g,' or ').replace(/\s+/g,' ').trim();}
 function lbl(t){t=speakable(t);if(t.length<=48)return t;const c=t.slice(0,48),k=c.lastIndexOf(' ');return c.slice(0,k>20?k:48)+'…';}
@@ -333,7 +333,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 /* ---------- data ---------- */
 let D=null;
 function buildData(recs){
-  const d={sections:[],units:{},irregular:[],forms:[],phrasal:[],prep:[],patterns:[],gmdh:[],reads:[]};
+  const d={sections:[],units:Object.create(null),irregular:[],forms:[],phrasal:[],prep:[],patterns:[],gmdh:[],reads:[]};
   for(const r of recs){
     if(r.k==='section')d.sections.push({name:r.name,slug:r.slug,level:r.level||'',blurb:r.blurb||'',prem:!!r.prem,units:[]});
     else if(r.k==='unit'){d.units[r.id]=r;const s=d.sections.find(x=>x.slug===r.sec);if(s)s.units.push(r.id);}
@@ -353,8 +353,9 @@ function buildData(recs){
 const LS='grammar-daily-v1';
 const defaults=()=>({v:1,start:today(),goal:20,rate:1,key:true,ru:true,tip:0,lb:'',nudge:1,rt:'19:00',quiz:{},read:{},days:{},learned:{},cards:{},known:{},words:{},pro:0,qd:{d:'',n:0},td:{d:'',n:0},mis:{}});
 let P=defaults(),dirty=false;
-function loadLocal(){try{const r=localStorage.getItem(LS);if(r)P=Object.assign(defaults(),JSON.parse(r));}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P));}catch(e){}if(typeof cloudSoon==='function')cloudSoon();}
+function loadLocal(){try{const r=localStorage.getItem(LS);if(r){const raw=JSON.parse(r);if(raw&&typeof raw==='object'&&!Array.isArray(raw))P=Object.assign(defaults(),cleanP(raw),{tip:raw.tip===1?1:0});}}catch(e){}}
+var HALT=false;
+function saveLocal(){if(HALT)return;try{localStorage.setItem(LS,JSON.stringify(P));}catch(e){}if(typeof cloudSoon==='function')cloudSoon();}
 let saveT=null;
 function markDirty(){dirty=true;if(!saveT)saveT=setTimeout(()=>{saveT=null;if(dirty){saveLocal();dirty=false;}},700);}
 function flush(){if(dirty){saveLocal();dirty=false;}}
@@ -473,6 +474,17 @@ setInterval(()=>{
 },1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 addEventListener('pagehide',flush);
+addEventListener('storage',e=>{
+  if(e.key!==LS||!e.newValue||!D||HALT)return;
+  try{
+    const raw=JSON.parse(e.newValue);if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
+    const c=cleanP(raw);c.tip=raw.tip===1?1:0;
+    const empty=Object.keys(c.days).reduce((n,k)=>n+c.days[k].s,0)<20&&!Object.keys(c.cards).length&&!Object.keys(c.words).length&&!Object.keys(c.learned).length&&!Object.keys(c.mis).length;
+    P=empty?Object.assign(defaults(),c):mergeP(P,c);   // an empty copy means the other tab erased everything on purpose
+    applySettings();updateGoal();
+    if(['home','calendar','words','mistakes','backup','account'].includes((location.hash||'#home').slice(1)))route(true);
+  }catch(x){}
+});
 
 /* ---------- flashcards: cards, decks, scheduling ---------- */
 let _all=null;
@@ -870,14 +882,16 @@ function cleanP(p){
   if([0.7,0.85,1,1.2].includes(p.rate))o.rate=p.rate;
   if(typeof p.key==='boolean')o.key=p.key;if(typeof p.ru==='boolean')o.ru=p.ru;
   o.days={};Object.keys(p.days||{}).forEach(k=>{const r=p.days[k];if(isD(k)&&r&&typeof r==='object')o.days[k]={s:num(r.s,86400),c:num(r.c,5000),g:[10,15,20,30,45,60].includes(r.g)?r.g:20};});
-  o.learned={};Object.keys(p.learned||{}).forEach(k=>{if(D.units[k])o.learned[k]=1;});
-  o.known={};Object.keys(p.known||{}).forEach(k=>{if(typeof k==='string'&&k.length<80&&p.known[k])o.known[k]=1;});
+  o.learned={};Object.keys(p.learned||{}).forEach(k=>{if(D?Object.prototype.hasOwnProperty.call(D.units,k):/^[a-z0-9-]{1,12}$/.test(k))o.learned[k]=1;});
+  o.known={};Object.keys(p.known||{}).forEach(k=>{if(typeof k==='string'&&k!=='__proto__'&&k.length<80&&p.known[k])o.known[k]=1;});
   o.cards={};Object.keys(p.cards||{}).forEach(k=>{const c=p.cards[k];if(/^[a-z]:/.test(k)&&k.length<120&&c&&isD(c.d)&&Number.isInteger(c.b)&&c.b>=0&&c.b<=6)o.cards[k]={b:c.b,d:c.d,t:num(c.t,9e15)};});
   ['quiz','read'].forEach(f=>{o[f]={};Object.keys(p[f]||{}).forEach(k=>{const r=p[f][k];if(/^[a-z0-9-]{1,60}$/.test(k)&&r&&typeof r==='object')o[f][k]={best:Math.min(100,num(r.best,100)),last:isD(r.last)?r.last:''};});});
-  o.words={};Object.keys(p.words||{}).forEach(k=>{const w=p.words[k];if(/^[a-z'’-]{1,40}$/.test(k))o.words[k]={ctx:(w&&typeof w.ctx==='string')?w.ctx.slice(0,200):'',t:num(w&&w.t,9e15),ru:(w&&typeof w.ru==='string')?w.ru.slice(0,120):''};});
+  o.words={};Object.keys(p.words||{}).forEach(k=>{const w=p.words[k];if(/^[a-z'’-]{1,40}$/.test(k)&&k!=='constructor')o.words[k]={ctx:(w&&typeof w.ctx==='string')?w.ctx.slice(0,200):'',t:num(w&&w.t,9e15),ru:(w&&typeof w.ru==='string')?w.ru.slice(0,120):''};});
   o.pro=p.pro===1?1:0;
   ['qd','td'].forEach(f=>{const x=p[f];o[f]=(x&&isD(x.d))?{d:x.d,n:num(x.n,999)}:{d:'',n:0};});
   o.mis={};Object.keys(p.mis||{}).forEach(k=>{const m=p.mis[k];if(/^u:[0-9]+:[0-9]+$/.test(k)&&m&&typeof m==='object')o.mis[k]={n:Math.max(1,num(m.n,999)),s:num(m.s,9),t:isD(m.t)?m.t:''};});
+  const cap=(m,n)=>{const ks=Object.keys(m);if(ks.length>n)ks.slice(n).forEach(k=>{delete m[k];});};
+  cap(o.days,4000);cap(o.cards,4000);cap(o.words,2000);cap(o.known,3000);cap(o.mis,2000);cap(o.quiz,400);cap(o.read,400);
   return o;
 }
 function importText(text){
@@ -885,7 +899,7 @@ function importText(text){
   const web=!!(j&&j.fmt===2&&j.progress);let p=web?j.progress:j;
   if(!p||typeof p!=='object'||!(p.days||p.cards||p.learned||p.words)){toast('That does not look like a Grammar Daily backup.');return;}
   if(!web)p=migrateOld(p);
-  const c=cleanP(p);P=mergeP(P,c);saveLocal();applySettings();updateGoal();
+  const c=cleanP(p);delete c.pro;P=mergeP(P,c);saveLocal();applySettings();updateGoal();
   toast('Backup restored: '+Object.keys(c.days).length+' study days, '+Object.keys(c.cards).length+' cards.');route(true);
 }
 function importFile(file){
@@ -1126,7 +1140,7 @@ async function trFetch(text,from,to){
   try{
     const r=await fetch(TR.api+'?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(from+'|'+to),{signal:ctl.signal});
     const j=await r.json(),st=Number(j.responseStatus||r.status);
-    const main=trDecode((j.responseData&&j.responseData.translatedText)||'').trim();
+    const main=trDecode((j.responseData&&j.responseData.translatedText)||'').trim().slice(0,1200);
     if(st===429||j.quotaFinished||/^MYMEMORY WARNING/i.test(main))throw new Error('quota');
     if(st!==200||!main||/^(INVALID|PLEASE SELECT|NO QUERY)/i.test(main))throw new Error('fail');
     const alts=[],seen=new Set([main.toLowerCase()]);
@@ -1270,7 +1284,7 @@ function search(q){
 /* ---------- popover (tap a word) ---------- */
 function openPop(w){
   const word=w.textContent.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'');if(!word)return;
-  const low=word.toLowerCase(),mine=!!P.words[low],pop=$('#pop');
+  const low=word.toLowerCase(),mine=Object.prototype.hasOwnProperty.call(P.words,low),pop=$('#pop');
   pop.innerHTML='<strong style="font:800 20px var(--display)">'+esc(word)+'</strong><div class="row"><button class="btn sm" data-say="'+esc(word)+'">Listen</button><button class="btn sm" data-say="'+esc(word)+'" data-slow="1">Slow</button></div><button class="btn sm" data-tr="'+esc(word)+'">Translate</button><button class="btn sm" data-mine="'+esc(low)+'">'+(mine?'Remove my underline':'Underline everywhere')+'</button>';
   pop._ctx=(w.closest('li,p,.mini,.mis div,.exs2,.big')||w).textContent.replace(/\s+/g,' ').trim().slice(0,160);
   pop.hidden=false;
@@ -1298,7 +1312,7 @@ document.addEventListener('click',e=>{
   if((el=t.closest('[data-tr]'))){const w=el.dataset.tr;pop.hidden=true;openTr(w,true);return;}
   if((el=t.closest('[data-mine]'))){
     const w=el.dataset.mine;
-    if(P.words[w])delete P.words[w];else P.words[w]={ctx:pop._ctx||'',t:Date.now()};
+    if(Object.prototype.hasOwnProperty.call(P.words,w))delete P.words[w];else P.words[w]={ctx:pop._ctx||'',t:Date.now()};
     markDirty();pop.hidden=true;toast(P.words[w]?'Underlined "'+w+'" everywhere.':'Removed the underline.');route(true);return;
   }
   if((el=t.closest('.w'))&&!t.closest('.mini,.flip')){openPop(el);return;}
@@ -1371,7 +1385,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='proForm'){e.preventDefault();proUnlock($('#proCode').value);return;}
   if(e.target.id==='qform'){e.preventDefault();qSubmit();return;}
   if(e.target.id==='trForm'){e.preventDefault();trRun($('#trIn').value);return;}
-  if(e.target.id==='addw'){e.preventDefault();const v=$('#neww').value.trim().toLowerCase().replace(/[^a-z'’-]/g,'');if(v){P.words[v]=P.words[v]||{ctx:'',t:Date.now()};markDirty();route(true);}}
+  if(e.target.id==='addw'){e.preventDefault();const v=$('#neww').value.trim().toLowerCase().replace(/[^a-z'’-]/g,'').slice(0,40);if(v&&v!=='constructor'){P.words[v]=P.words[v]||{ctx:'',t:Date.now()};markDirty();route(true);}}
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.sec')){if(d.open)S.open.add(d.dataset.slug);else S.open.delete(d.dataset.slug);}},true);
 document.addEventListener('keydown',e=>{
@@ -1463,7 +1477,7 @@ function viewPremium(){
   return '<div class="wrap"><div><h1>Premium</h1><p class="muted" style="margin-top:8px">'+(on?'Premium is on for this device. Thank you for supporting Grammar Daily.':'Lessons, flashcards, verbs, reading and your daily goal stay free. Premium adds tools that adapt to you.')+'</p></div>'+
   '<section class="panel"><h2>What Premium includes</h2><ul class="exs">'+PROF.map(f=>'<li><span><b>'+f[0]+'.</b> '+f[1]+'</span></li>').join('')+'</ul></section>'+
   (on?'<section class="panel"><h2>Your plan</h2><p class="muted" style="margin:0 0 12px">Premium is unlocked on this device.</p>'+(CL.ent?'':'<button class="btn" data-act="prooff">Turn off Premium on this device</button>')+'</section>'
-  :'<section class="panel"><h2>Have an access code?</h2><form id="proForm" class="row" autocomplete="off"><label for="proCode" class="vh">Access code</label><input class="fin" id="proCode" placeholder="GD-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" style="max-width:100%;width:300px"><button class="btn primary" type="submit">Unlock</button></form><p class="muted" style="margin:10px 0 0">Codes come from the site owner. The code is checked on this device and nothing is sent anywhere.</p></section>'+
+  :'<section class="panel"><h2>Have an access code?</h2><form id="proForm" class="row" autocomplete="off"><label for="proCode" class="vh">Access code</label><input class="fin" id="proCode" placeholder="GD-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" style="max-width:100%;width:300px"><button class="btn primary" type="submit">Unlock</button></form><p class="muted" style="margin:10px 0 0">Codes come from the site owner. The code is checked on this device and nothing is sent anywhere.</p></section>'+
    '<section class="panel"><h2>The free plan</h2><p class="muted" style="margin:0 0 12px">'+PRO.freeQuiz+' check-ups and '+PRO.freeTr+' online translations a day. Today you have '+quizLeft()+' check-ups and '+trLeft()+' translations left. Both reset tomorrow.</p><p class="muted" style="margin:0 0 12px">Premium has no price today and nothing is charged. If payment opens, the full price, with any taxes, will be shown here before you pay, and you will be able to cancel as easily as you joined. See <a href="refund.html">Refunds</a>.</p><div class="row">'+(PRO.pay?'<a class="btn primary" href="'+esc(PRO.pay)+'" target="_blank" rel="noopener">Get Premium</a>':'<button class="btn" type="button" disabled>Online payment is not open yet</button>')+'</div></section>')+'</div>';
 }
 
@@ -1580,13 +1594,14 @@ const acctOn=()=>!!(ACCT.url&&ACCT.key);
 function b64u(buf){let s='';new Uint8Array(buf).forEach(c=>{s+=String.fromCharCode(c);});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function rndStr(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a);}
 async function pkcePair(){const v=rndStr(48);const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return {v:v,c:b64u(h)};}
-function authLoad(){try{const r=JSON.parse(localStorage.getItem(AUTHK)||'null');if(r&&typeof r.access_token==='string'&&typeof r.refresh_token==='string'&&r.user&&typeof r.user.id==='string')AU=r;}catch(e){}}
+function authLoad(){try{const r=JSON.parse(localStorage.getItem(AUTHK)||'null');if(r&&typeof r.access_token==='string'&&typeof r.refresh_token==='string'&&r.user&&typeof r.user.id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(r.user.id)&&typeof r.user.email==='string')AU={access_token:r.access_token,refresh_token:r.refresh_token,expires_at:Number(r.expires_at)||0,user:{id:r.user.id,email:r.user.email.slice(0,254)}};}catch(e){}}
 function authSave(){try{if(AU)localStorage.setItem(AUTHK,JSON.stringify(AU));else localStorage.removeItem(AUTHK);}catch(e){}}
 function toSession(j){
-  if(!j||!j.access_token||!j.refresh_token||!j.user||!j.user.id)throw new Error('Sign-in did not finish. Try again.');
+  if(!j||!j.access_token||!j.refresh_token||!j.user||!j.user.id||!/^[A-Za-z0-9_-]{1,64}$/.test(String(j.user.id)))throw new Error('Sign-in did not finish. Try again.');
   const exp=Number(j.expires_at)||Math.floor(Date.now()/1000)+(Number(j.expires_in)||3600);
   return {access_token:String(j.access_token),refresh_token:String(j.refresh_token),expires_at:exp,user:{id:String(j.user.id),email:String(j.user.email||'')}};
 }
+async function aJson(r){const t=await r.text();if(t.length>1500000)throw new Error('read');return JSON.parse(t);}
 async function aErr(r){let m='';try{const j=await r.json();m=String(j.error_description||j.msg||j.message||j.error||'');}catch(e){}return new Error(r.status===429?'Too many tries. Wait a minute and try again.':(m&&m.length<160?m:'Something went wrong. Try again.'));}
 const aHead=(tok)=>({apikey:ACCT.key,'Content-Type':'application/json',Authorization:'Bearer '+(tok||ACCT.key)});
 function refreshSess(){
@@ -1603,8 +1618,9 @@ function refreshSess(){
 async function aFetch(path,o){
   o=o||{};
   if(!AU)throw new Error('signed out');
+  const who=AU.user.id;
   if(AU.expires_at-60<Date.now()/1000)await refreshSess();
-  const go=()=>fetch(ACCT.url+path,{method:o.method||'GET',headers:Object.assign(aHead(AU.access_token),o.headers||{}),body:o.body});
+  const go=()=>{if(!AU||AU.user.id!==who)throw new Error('signed out');return fetch(ACCT.url+path,{method:o.method||'GET',headers:Object.assign(aHead(AU.access_token),o.headers||{}),body:o.body});};
   let r=await go();
   if(r.status===401&&AU){await refreshSess();r=await go();}
   return r;
@@ -1640,20 +1656,22 @@ const ownerId=()=>{try{return localStorage.getItem(OWNK)||'';}catch(e){return ''
 function setOwner(id){try{if(id)localStorage.setItem(OWNK,id);else localStorage.removeItem(OWNK);}catch(e){}}
 function cloudSoon(){if(!AU||CL.quiet)return;CL.dirty=true;clearTimeout(CL.timer);CL.timer=setTimeout(()=>{syncNow('auto');},12000);}
 async function syncNow(why){
-  if(!AU||!acctOn()||CL.busy)return false;
+  if(!AU||!acctOn())return false;
+  if(CL.busy){CL.again=why;return false;}   // run again as soon as the current save ends, for whoever is signed in then
   CL.busy=true;CL.err='';acctChanged();
   const uid=AU.user.id;let ok=false;
   try{
     const r=await aFetch('/rest/v1/progress?select=data&limit=1');
     if(!r.ok)throw new Error('read');
-    const rows=await r.json();
+    const rows=await aJson(r);
     if(!AU||AU.user.id!==uid)return false;
     CL.quiet=true;
     try{
       if(ownerId()&&ownerId()!==uid)P=defaults();           // another person used this device: never mix their progress
       if(Array.isArray(rows)&&rows[0]&&rows[0].data&&typeof rows[0].data==='object'){const c=cleanP(rows[0].data);delete c.pro;P=mergeP(P,c);}
       setOwner(uid);
-      try{const e=await aFetch('/rest/v1/entitlements?select=pro&limit=1');if(e.ok){const er=await e.json();if(er&&er[0]&&er[0].pro===true){CL.ent=true;P.pro=1;}}}catch(e){}
+      try{const e=await aFetch('/rest/v1/entitlements?select=pro&limit=1');if(e.ok){const er=await aJson(e);if(AU&&AU.user.id===uid&&er&&er[0]&&er[0].pro===true){CL.ent=true;P.pro=1;}}}catch(e){}
+      if(!AU||AU.user.id!==uid)return false;
       const out=Object.assign({},P);delete out.pro;
       const body=JSON.stringify({user_id:uid,data:out,updated_at:new Date().toISOString()});
       if(body.length>380000)throw new Error('big');
@@ -1664,7 +1682,7 @@ async function syncNow(why){
     }finally{CL.quiet=false;}
   }catch(e){
     if(AU)CL.err=(e&&e.message==='big')?'Your progress is too large to save to your account. It is still saved on this device.':(navigator.onLine?'Could not reach your account just now. Your progress is safe on this device and will be saved later.':'You are offline. Your progress is safe on this device and will be saved when you are back online.');
-  }finally{CL.busy=false;acctChanged();}
+  }finally{CL.busy=false;acctChanged();if(CL.again&&AU){const w=CL.again;CL.again='';setTimeout(()=>{syncNow(w);},50);}else CL.again='';}
   return ok;
 }
 async function acctSignOut(){
@@ -1726,11 +1744,17 @@ document.addEventListener('submit',async e=>{
       if(acctNeedAge())return;
       const em=$('#acEmail').value.trim().toLowerCase();
       if(!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(em)){CL.err='Type a valid email address.';acctChanged();return;}
-      await sendCode(em);CL.email=em;CL.stage='code';acctChanged();const i=$('#acCodeIn');if(i)i.focus();
+      let last={};try{last=JSON.parse(localStorage.getItem('grammar-daily-otp')||'{}')||{};}catch(e){}
+      const gap=60000-(Date.now()-(Number(last.t)||0));
+      if(last.e===em&&gap>0&&gap<=60000){CL.err='A code was just sent. Wait '+Math.ceil(gap/1000)+' seconds before asking for another one.';acctChanged();return;}
+      try{localStorage.setItem('grammar-daily-otp',JSON.stringify({e:em,t:Date.now()}));}catch(e){}
+      await sendCode(em);CL.email=em;CL.tries=0;CL.stage='code';acctChanged();const i=$('#acCodeIn');if(i)i.focus();
     }else{
       const c=$('#acCodeIn').value.replace(/\D/g,'');
       if(c.length<6){CL.err='Type the whole code from the email.';acctChanged();return;}
-      await verifyCode(CL.email,c);toast('Signed in.');route();
+      if((CL.tries||0)>=5){CL.stage='';CL.err='Too many wrong codes. Ask for a new code.';acctChanged();return;}
+      CL.tries=(CL.tries||0)+1;
+      await verifyCode(CL.email,c);CL.tries=0;toast('Signed in.');route();
     }
   }catch(er){CL.err=er.message||'Something went wrong. Try again.';acctChanged();}
 });
@@ -1747,23 +1771,25 @@ document.addEventListener('click',async e=>{
   }catch(er){CL.err=er.message||'Something went wrong. Try again.';acctChanged();}
 });
 addEventListener('online',()=>{if(AU)syncNow('auto');});
+/* signing in, out or switching person in another tab: this tab starts again from what that tab saved, so two people's progress never mix */
+addEventListener('storage',e=>{
+  if(e.key!==AUTHK)return;
+  let n=null;try{const r=JSON.parse(e.newValue||'null');if(r&&r.user&&typeof r.user.id==='string')n=r.user.id;}catch(x){}
+  if(n!==(AU?AU.user.id:null)){HALT=true;clearTimeout(CL.timer);location.reload();}
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AU&&CL.dirty)syncNow('auto');});
 async function acctBoot(){
   if(!acctOn())return;
   acctChanged();
   const q=new URLSearchParams(location.search),hq=new URLSearchParams(location.hash.replace(/^#/,''));
-  const code=q.get('code'),er=q.get('error_description')||hq.get('error_description')||q.get('error'),at=hq.get('access_token'),rt=hq.get('refresh_token');
-  if(code||er||(at&&rt)){
+  const code=q.get('code'),bad=q.get('error_description')||q.get('error')||hq.get('error_description')||hq.get('error')||hq.get('access_token')||hq.get('refresh_token');
+  if(code||bad){
     history.replaceState(null,'',location.pathname+'#account');
     try{
-      if(er)throw new Error(String(er).slice(0,160));
-      if(code)await exchange(code);
-      else{
-        const r=await fetch(ACCT.url+'/auth/v1/user',{headers:aHead(at)});if(!r.ok)throw await aErr(r);
-        await finishSignIn(toSession({access_token:at,refresh_token:rt,expires_in:Number(hq.get('expires_in'))||3600,user:await r.json()}));
-      }
+      if(bad||!/^[A-Za-z0-9._~-]{8,300}$/.test(code||''))throw new Error((q.get('error')||hq.get('error'))==='access_denied'?'Sign-in was cancelled. You can try again whenever you like.':'Sign-in did not finish. Start again from this page.');
+      await exchange(code);
       toast('Signed in.');
-    }catch(x){CL.err=x.message||'Sign-in did not finish. Try again.';}
+    }catch(x){try{localStorage.removeItem(PKCEK);}catch(e){}CL.err=x.message||'Sign-in did not finish. Try again.';}
     route();
   }
   if(AU)syncNow('boot');

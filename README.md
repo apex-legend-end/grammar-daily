@@ -15,6 +15,7 @@ It runs in the browser, works offline, and can be added to an iPhone or Android 
 | `privacy.html`, `terms.html`, `refund.html`, `cookies.html`, `licenses.html`, `404.html` | Legal pages and not-found page |
 | `supabase/setup.sql`, `ACCOUNTS-SETUP.md` | Database setup and the steps to turn on accounts |
 | `LICENSE.txt` | All rights reserved, with the font licences noted |
+| `SECURITY.md` | How to report a security problem, what is protected and the known limits |
 
 It is plain static files, so any static host works (GitHub Pages, Netlify, Cloudflare Pages).
 All links are relative, so it also works from a sub-folder such as `/grammar-daily/`.
