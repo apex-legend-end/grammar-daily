@@ -30,3 +30,12 @@ The site already contains the sign-in code. It stays hidden until you give it a 
 - Premium on an account is stored in a table that people can read but not write. Only the `redeem_code` function can switch it on. It allows ten wrong guesses an hour (even when many guesses arrive at the same moment), and a code works for one account only.
 - This was tested against a real PostgreSQL database with the same row rules: another person's progress could not be read, changed, deleted or replaced, Premium could not be switched on by hand, and the secret tables could not be read.
 - Premium lessons are still delivered to every browser, because the lesson file is public. The code and account only switch Premium on in the app. That is fine for a free early version. Before taking payments, the Premium lessons should move into a table that only paying accounts can read (ask me and I will build it).
+
+## Visit counter (optional, only after a visitor taps Accept)
+
+The cookie banner asks visitors whether their visits may be counted. Only after Accept, the page sets a first-party cookie `gd_vid` (a random 24-character id, up to 180 days) and sends one short record per page view to the `visits` table: id, time, page, coarse app section (for example `home`, `cards`, never a lesson id), `web` or `installed`, and the browser language. Decline, or a Global Privacy Control signal, sends and stores nothing.
+
+* The SQL is the last section of `supabase/setup.sql` (also kept as `supabase-visits.sql`). It is safe to run again.
+* Nobody can read the table through the website or the API. You read it in the Supabase dashboard: Table Editor > `visits`, or run `select * from public.visits_daily;` (views, visitors, installs per day) and `select * from public.visits_pages;` (last 30 days by page) in the SQL Editor.
+* Guards: at most 300 records a minute for the whole site and 120 an hour per visitor; records older than 400 days are deleted now and then.
+* A visitor who turns counting off in the app (Backup & install > Privacy choices) has the cookie removed and their records deleted.

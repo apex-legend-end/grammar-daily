@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-b+qexVPUHHqvVBY9KpuLvOKeomTPWYkVrh9Mdo4Db8k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net https://fabstyxgahphwzvxstbj.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-J8OQHqyGBKJ0Pdbi/2u81MvH7GGDwG1DKlJU0CHDTdA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net https://fabstyxgahphwzvxstbj.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy · Grammar Daily</title>
@@ -32,7 +32,7 @@ footer{padding:40px 0 120px;color:var(--muted);font-size:15px}footer p{margin:6p
 <header><a class="brand" href="./"><img src="icons/logo.svg" alt="" width="34" height="34"><span>Grammar Daily</span></a></header>
 <main id="main" tabindex="-1">
 <h1>Privacy</h1>
-<p class="muted">Short version: Grammar Daily keeps almost nothing about you. You can use all of it without an account. If you choose to make one, it holds your email address and your study progress, and nothing else.</p>
+<p class="muted">Short version: Grammar Daily keeps almost nothing about you. You can use all of it without an account. If you say yes to the visit counter, it counts anonymous visits using a cookie with a random number. If you choose to make an account, it holds your email address and your study progress.</p>
 
 <h2>Who is responsible</h2>
 <p>Grammar Daily is run by Alex. To ask a question or make a request about your information, <a href="https://github.com/grammar-daily/grammar-daily.github.io/issues">open an issue on the project page</a> (it is public, so please do not put private details in it; say that you have a privacy request and a private way to reply will be arranged).</p>
@@ -51,10 +51,17 @@ footer{padding:40px 0 120px;color:var(--muted);font-size:15px}footer p{margin:6p
 <p>You can sign out at any time (this also removes the progress from that device), and you can delete your account on the Account page. Deleting it removes your email address and the saved copy of your progress right away. Copies in the hosting provider's routine backups disappear when those backups expire.</p>
 <p>Legal basis, if the GDPR applies to you: we need this information to provide the account you asked for. Anything beyond that, such as the translator or speaking practice, only happens with your permission (see below).</p>
 
+<h2>Visit counter (only if you say yes)</h2>
+<p>The first time you visit, a banner asks whether we may count your visit. <b>Nothing is counted unless you tap Accept.</b> If you tap Decline, or your browser sends a Global Privacy Control signal, nothing is counted, no cookie is set, and nothing is sent.</p>
+<p>If you accept, we set one cookie called <code>gd_vid</code>. It holds a random number made on your device, and it lasts up to 180 days. Each time you open a page or move around the app, the page sends a short record to our database: the random number, the date and time, the page or part of the app (for example "home" or "cards", never which lesson or what you typed), whether the app was opened from your home screen, your browser's language setting (for example "en-US"), and whether you installed the app. We do not record your name, email address, internet address, device model, location or progress, and the random number is never linked to your account, even if you sign in.</p>
+<p>We use these records only to count visits and see which pages are used, so that Grammar Daily can be improved. We do not sell them, share them for advertising or use them to profile you. Only the site owner can read them, in the database dashboard. They are kept for about 13 months and then deleted. The legal basis, if the GDPR applies to you, is your consent, which you can take back at any time.</p>
+<p><b>To change your mind:</b> open <a href="app.html#backup">Backup &amp; install</a>, find Privacy choices, and turn counting off. This removes the cookie and deletes the records counted under it. Clearing your cookies also removes the cookie, and later visits are then counted as a new visitor if you accept again.</p>
+
 <h2>What is not collected</h2>
 <ul>
-<li>No analytics, advertising or tracking scripts, and nothing that follows you from site to site.</li>
-<li>No cookies.</li>
+<li>No advertising, and no analytics tools from other companies. The only counting is the optional visit counter above, which runs on this site and writes to our own database.</li>
+<li>No cookies unless you accept the visit counter. Then there is one, described above.</li>
+<li>Nothing that follows you from site to site.</li>
 <li>No fonts, scripts or images loaded from other companies: everything comes from this site.</li>
 <li>No newsletter or marketing email.</li>
 <li>Nothing is sold, and nothing is shared for advertising.</li>
@@ -79,15 +86,15 @@ footer{padding:40px 0 120px;color:var(--muted);font-size:15px}footer p{margin:6p
 <p>After your first visit, the site saves a copy of its own pages, fonts and lessons in your browser so that it can work without a connection. You can remove it at any time by clearing the site's data in your browser settings.</p>
 
 <h2>Servers and other companies</h2>
-<p>These pages are hosted by GitHub Pages. Like any web host, GitHub may keep basic technical logs, such as your internet address, the page requested and the time. Grammar Daily itself does not add anything to them and cannot see your progress. If you sign in, Supabase (database and sign-in) and, if you choose Google, Google also process your information. Information may be processed in countries other than yours, such as the United States, by the companies named on this page.</p>
+<p>These pages are hosted by GitHub Pages. Like any web host, GitHub may keep basic technical logs, such as your internet address, the page requested and the time. Grammar Daily itself does not add anything to them and cannot see your progress. If you sign in, or accept the visit counter, Supabase (database and sign-in) also processes that information and, if you choose Google, so does Google. Information may be processed in countries other than yours, such as the United States, by the companies named on this page.</p>
 
 <h2>Children</h2>
-<p>Grammar Daily is made for learners of all ages, but it is not directed at children under 13, and we do not knowingly collect personal information from them. Without an account, the site collects nothing about anyone. To make an account you must be 16 or older, or have a parent or guardian's permission, and the sign-in page asks you to confirm this. If you believe a child has made an account without permission, <a href="https://github.com/grammar-daily/grammar-daily.github.io/issues">open an issue on the project page</a> (it is public, so please do not put private details in it; say that you have a privacy request and a private way to reply will be arranged) and the account will be deleted.</p>
+<p>Grammar Daily is made for learners of all ages, but it is not directed at children under 13, and we do not knowingly collect personal information from them. Without an account, and unless the visit counter is accepted, the site collects nothing about anyone. The visit counter uses only a random number, not personal information, and is used only to see how the site is used. To make an account you must be 16 or older, or have a parent or guardian's permission, and the sign-in page asks you to confirm this. If you believe a child has made an account without permission, <a href="https://github.com/grammar-daily/grammar-daily.github.io/issues">open an issue on the project page</a> (it is public, so please do not put private details in it; say that you have a privacy request and a private way to reply will be arranged) and the account will be deleted.</p>
 
 <h2>Your rights and choices</h2>
 <ul>
 <li><b>See and take your information:</b> save a backup file on <a href="app.html#backup">Backup &amp; install</a>. It contains everything the app saves about your progress.</li>
-<li><b>Take back your permission:</b> use Privacy choices on the same page, for the translator and for speaking.</li>
+<li><b>Take back your permission:</b> use Privacy choices on the same page, for the translator, for speaking and for the visit counter (this also deletes the visits counted with your cookie).</li>
 <li><b>Erase it:</b> "Erase my progress" on the same page, or clear the site's data in your browser. If you have an account, you can delete it on the Account page.</li>
 <li><b>Ask us:</b> <a href="https://github.com/grammar-daily/grammar-daily.github.io/issues">open an issue on the project page</a> (it is public, so please do not put private details in it; say that you have a privacy request and a private way to reply will be arranged). Depending on where you live (for example the EU, the UK or California), you may also have the right to correct or object to the use of your information, and to complain to your data protection authority. We do not sell or share personal information for advertising.</li>
 </ul>
@@ -101,11 +108,55 @@ footer{padding:40px 0 120px;color:var(--muted);font-size:15px}footer p{margin:6p
 </main>
 <footer><nav aria-label="Site pages"><p><a href="./">Home</a> &middot; <a href="app.html#home">Open the app</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refund.html">Refunds</a> &middot; <a href="cookies.html">Cookies and storage</a> &middot; <a href="licenses.html">Licences</a></p></nav><p>Grammar Daily is run by Alex. Grammar Daily is an independent project and is not connected to any publisher, school or exam body.</p></footer>
 </div>
-<div id="gdNotice" class="gdn" role="region" aria-label="Cookie and privacy notice" hidden>
-<p><b>No cookies, no tracking.</b> This site does not use cookies or tracking tools, so there is nothing to accept or refuse. Your progress is saved on your device and, if you sign in, in your account. <a href="privacy.html">Privacy</a> &middot; <a href="cookies.html">Cookies and storage</a></p>
-<button type="button" id="gdNoticeOk">OK</button>
+<div id="gdNotice" class="gdn" role="region" aria-label="Cookie choice" hidden>
+<p><b>Can we count your visit?</b> If you accept, a small cookie with a random number lets us count visits and which pages are used. It holds no name, email or lessons. Nothing is counted unless you accept. <a href="privacy.html">Privacy</a> &middot; <a href="cookies.html">Cookies and storage</a></p>
+<div class="gdb"><button type="button" id="gdNoticeNo">Decline</button><button type="button" id="gdNoticeOk">Accept</button></div>
 </div>
-<style>.gdn{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface,#fff);color:var(--ink,#0F1A2E);border:1px solid var(--line,#D9DFEB);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(15,26,46,.2);font:400 15px/1.45 var(--body,system-ui,sans-serif)}.gdn[hidden]{display:none}.gdn p{margin:0;flex:1 1 240px}.gdn a{color:var(--accent,#2F4BFF)}.gdn button{min-height:44px;min-width:64px;padding:0 18px;border-radius:12px;border:0;background:var(--accent,#2F4BFF);color:var(--on-accent,#fff);font:700 15px var(--body,system-ui,sans-serif);cursor:pointer}.gdn button:focus-visible,.gdn a:focus-visible{outline:3px solid var(--accent,#2F4BFF);outline-offset:2px}</style>
-<script>(function(){var k='grammar-daily-notice',n=document.getElementById('gdNotice');if(!n)return;var seen=false;try{seen=localStorage.getItem(k)==='1';}catch(e){}if(!seen)n.hidden=false;document.getElementById('gdNoticeOk').addEventListener('click',function(){n.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}});})();</script>
+<style>.gdn{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface,#fff);color:var(--ink,#0F1A2E);border:1px solid var(--line,#D9DFEB);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(15,26,46,.2);font:400 15px/1.45 var(--body,system-ui,sans-serif)}.gdn[hidden]{display:none}.gdn p{margin:0;flex:1 1 240px}.gdn a{color:var(--accent,#2F4BFF)}.gdb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;flex:0 0 auto}.gdn button{min-height:44px;min-width:84px;padding:0 18px;border-radius:12px;border:2px solid var(--accent,#2F4BFF);background:var(--accent,#2F4BFF);color:var(--on-accent,#fff);font:700 15px var(--body,system-ui,sans-serif);cursor:pointer}.gdn button:focus-visible,.gdn a:focus-visible{outline:3px solid var(--accent,#2F4BFF);outline-offset:2px}</style>
+<script>(function(){
+var U="https://fabstyxgahphwzvxstbj.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhYnN0eXhnYWhwaHd6dnhzdGJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDE4MzYsImV4cCI6MjExMjI3NzgzNn0.n2FIXTrjKP6tNtuXQncUw_xfSdr7e4ZQlBqhUcuCBHI",SK='grammar-daily-stats',CK='gd_vid',AGE=15552000,n=document.getElementById('gdNotice'),gpc=navigator.globalPrivacyControl===true;
+try{localStorage.removeItem('grammar-daily-notice');}catch(e){}
+function st(){if(gpc)return'no';var v=null;try{v=localStorage.getItem(SK);}catch(e){}return v==='yes'||v==='no'?v:'';}
+function ck(){var m=/(?:^|; )gd_vid=([a-f0-9]{24})(?:;|$)/.exec(document.cookie);return m?m[1]:'';}
+function put(v,age){document.cookie=CK+'='+v+'; Max-Age='+age+'; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}
+function rid(){var c=window.crypto,a,s='',i;if(!c||!c.getRandomValues)return'';a=new Uint8Array(12);c.getRandomValues(a);for(i=0;i<12;i++)s+=('0'+a[i].toString(16)).slice(-2);return s;}
+function post(path,body){try{fetch(U+path,{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).catch(function(){});}catch(e){}}
+function pg(){var p=location.pathname.split('/').pop();return /^[A-Za-z0-9._-]{1,40}$/.test(p)?p:'/';}
+var RT=/^(home|calendar|words|mistakes|backup|account|premium|speak|cards|verbs|quiz|read|unit|sec)(?:-|$)/;
+function rt(){if(pg()!=='app.html')return null;return(RT.exec((location.hash||'#home').slice(1))||[0,'other'])[1];}
+function md(){try{return(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)?'installed':'web';}catch(e){return'web';}}
+function lg(){var l=navigator.language||'';return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(l)?l:null;}
+var last='',lt=0;
+function count(kind){
+  var v,r,k,t;
+  if(st()!=='yes'||!U)return;
+  v=ck();if(!v){v=rid();if(!v)return;put(v,AGE);if(ck()!==v)return;}
+  r=rt();k=kind+'|'+r;t=Date.now();if(k===last&&t-lt<1500)return;last=k;lt=t;
+  post('/rest/v1/visits',{vid:v,kind:kind,page:pg(),route:r,mode:md(),lang:lg()});
+}
+function hide(){if(n)n.hidden=true;}
+function set(on){
+  var v;
+  if(on){
+    if(gpc)return false;
+    try{localStorage.setItem(SK,'yes');}catch(e){return false;}
+    hide();count('view');
+  }else{
+    v=ck();try{localStorage.setItem(SK,'no');}catch(e){}
+    if(v)post('/rest/v1/rpc/forget_visitor',{v:v});
+    put('',0);hide();
+  }
+  try{document.dispatchEvent(new Event('gdstats'));}catch(e){}
+  return true;
+}
+window.gdStats={get:st,set:set,gpc:gpc,on:!!U};
+if(n){
+  if(st()===''&&!gpc)n.hidden=false;
+  document.getElementById('gdNoticeOk').addEventListener('click',function(){set(true);});
+  document.getElementById('gdNoticeNo').addEventListener('click',function(){set(false);});
+}
+if(st()==='yes')count('view');
+if(pg()==='app.html'){addEventListener('hashchange',function(){count('view');});addEventListener('appinstalled',function(){count('install');});}
+})();</script>
 </body>
 </html>

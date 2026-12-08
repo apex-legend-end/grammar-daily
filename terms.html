@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-b+qexVPUHHqvVBY9KpuLvOKeomTPWYkVrh9Mdo4Db8k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net https://fabstyxgahphwzvxstbj.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-J8OQHqyGBKJ0Pdbi/2u81MvH7GGDwG1DKlJU0CHDTdA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net https://fabstyxgahphwzvxstbj.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terms of use · Grammar Daily</title>
@@ -78,11 +78,55 @@ footer{padding:40px 0 120px;color:var(--muted);font-size:15px}footer p{margin:6p
 </main>
 <footer><nav aria-label="Site pages"><p><a href="./">Home</a> &middot; <a href="app.html#home">Open the app</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refund.html">Refunds</a> &middot; <a href="cookies.html">Cookies and storage</a> &middot; <a href="licenses.html">Licences</a></p></nav><p>Grammar Daily is run by Alex. Grammar Daily is an independent project and is not connected to any publisher, school or exam body.</p></footer>
 </div>
-<div id="gdNotice" class="gdn" role="region" aria-label="Cookie and privacy notice" hidden>
-<p><b>No cookies, no tracking.</b> This site does not use cookies or tracking tools, so there is nothing to accept or refuse. Your progress is saved on your device and, if you sign in, in your account. <a href="privacy.html">Privacy</a> &middot; <a href="cookies.html">Cookies and storage</a></p>
-<button type="button" id="gdNoticeOk">OK</button>
+<div id="gdNotice" class="gdn" role="region" aria-label="Cookie choice" hidden>
+<p><b>Can we count your visit?</b> If you accept, a small cookie with a random number lets us count visits and which pages are used. It holds no name, email or lessons. Nothing is counted unless you accept. <a href="privacy.html">Privacy</a> &middot; <a href="cookies.html">Cookies and storage</a></p>
+<div class="gdb"><button type="button" id="gdNoticeNo">Decline</button><button type="button" id="gdNoticeOk">Accept</button></div>
 </div>
-<style>.gdn{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface,#fff);color:var(--ink,#0F1A2E);border:1px solid var(--line,#D9DFEB);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(15,26,46,.2);font:400 15px/1.45 var(--body,system-ui,sans-serif)}.gdn[hidden]{display:none}.gdn p{margin:0;flex:1 1 240px}.gdn a{color:var(--accent,#2F4BFF)}.gdn button{min-height:44px;min-width:64px;padding:0 18px;border-radius:12px;border:0;background:var(--accent,#2F4BFF);color:var(--on-accent,#fff);font:700 15px var(--body,system-ui,sans-serif);cursor:pointer}.gdn button:focus-visible,.gdn a:focus-visible{outline:3px solid var(--accent,#2F4BFF);outline-offset:2px}</style>
-<script>(function(){var k='grammar-daily-notice',n=document.getElementById('gdNotice');if(!n)return;var seen=false;try{seen=localStorage.getItem(k)==='1';}catch(e){}if(!seen)n.hidden=false;document.getElementById('gdNoticeOk').addEventListener('click',function(){n.hidden=true;try{localStorage.setItem(k,'1');}catch(e){}});})();</script>
+<style>.gdn{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface,#fff);color:var(--ink,#0F1A2E);border:1px solid var(--line,#D9DFEB);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(15,26,46,.2);font:400 15px/1.45 var(--body,system-ui,sans-serif)}.gdn[hidden]{display:none}.gdn p{margin:0;flex:1 1 240px}.gdn a{color:var(--accent,#2F4BFF)}.gdb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;flex:0 0 auto}.gdn button{min-height:44px;min-width:84px;padding:0 18px;border-radius:12px;border:2px solid var(--accent,#2F4BFF);background:var(--accent,#2F4BFF);color:var(--on-accent,#fff);font:700 15px var(--body,system-ui,sans-serif);cursor:pointer}.gdn button:focus-visible,.gdn a:focus-visible{outline:3px solid var(--accent,#2F4BFF);outline-offset:2px}</style>
+<script>(function(){
+var U="https://fabstyxgahphwzvxstbj.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhYnN0eXhnYWhwaHd6dnhzdGJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDE4MzYsImV4cCI6MjExMjI3NzgzNn0.n2FIXTrjKP6tNtuXQncUw_xfSdr7e4ZQlBqhUcuCBHI",SK='grammar-daily-stats',CK='gd_vid',AGE=15552000,n=document.getElementById('gdNotice'),gpc=navigator.globalPrivacyControl===true;
+try{localStorage.removeItem('grammar-daily-notice');}catch(e){}
+function st(){if(gpc)return'no';var v=null;try{v=localStorage.getItem(SK);}catch(e){}return v==='yes'||v==='no'?v:'';}
+function ck(){var m=/(?:^|; )gd_vid=([a-f0-9]{24})(?:;|$)/.exec(document.cookie);return m?m[1]:'';}
+function put(v,age){document.cookie=CK+'='+v+'; Max-Age='+age+'; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}
+function rid(){var c=window.crypto,a,s='',i;if(!c||!c.getRandomValues)return'';a=new Uint8Array(12);c.getRandomValues(a);for(i=0;i<12;i++)s+=('0'+a[i].toString(16)).slice(-2);return s;}
+function post(path,body){try{fetch(U+path,{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).catch(function(){});}catch(e){}}
+function pg(){var p=location.pathname.split('/').pop();return /^[A-Za-z0-9._-]{1,40}$/.test(p)?p:'/';}
+var RT=/^(home|calendar|words|mistakes|backup|account|premium|speak|cards|verbs|quiz|read|unit|sec)(?:-|$)/;
+function rt(){if(pg()!=='app.html')return null;return(RT.exec((location.hash||'#home').slice(1))||[0,'other'])[1];}
+function md(){try{return(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)?'installed':'web';}catch(e){return'web';}}
+function lg(){var l=navigator.language||'';return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(l)?l:null;}
+var last='',lt=0;
+function count(kind){
+  var v,r,k,t;
+  if(st()!=='yes'||!U)return;
+  v=ck();if(!v){v=rid();if(!v)return;put(v,AGE);if(ck()!==v)return;}
+  r=rt();k=kind+'|'+r;t=Date.now();if(k===last&&t-lt<1500)return;last=k;lt=t;
+  post('/rest/v1/visits',{vid:v,kind:kind,page:pg(),route:r,mode:md(),lang:lg()});
+}
+function hide(){if(n)n.hidden=true;}
+function set(on){
+  var v;
+  if(on){
+    if(gpc)return false;
+    try{localStorage.setItem(SK,'yes');}catch(e){return false;}
+    hide();count('view');
+  }else{
+    v=ck();try{localStorage.setItem(SK,'no');}catch(e){}
+    if(v)post('/rest/v1/rpc/forget_visitor',{v:v});
+    put('',0);hide();
+  }
+  try{document.dispatchEvent(new Event('gdstats'));}catch(e){}
+  return true;
+}
+window.gdStats={get:st,set:set,gpc:gpc,on:!!U};
+if(n){
+  if(st()===''&&!gpc)n.hidden=false;
+  document.getElementById('gdNoticeOk').addEventListener('click',function(){set(true);});
+  document.getElementById('gdNoticeNo').addEventListener('click',function(){set(false);});
+}
+if(st()==='yes')count('view');
+if(pg()==='app.html'){addEventListener('hashchange',function(){count('view');});addEventListener('appinstalled',function(){count('install');});}
+})();</script>
 </body>
 </html>
