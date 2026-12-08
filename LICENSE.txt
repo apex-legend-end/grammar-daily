@@ -1,0 +1,9 @@
+Copyright (c) 2026 Alex. All rights reserved.
+
+The lessons, examples, flashcards, reading texts, design, icons and code in this
+repository are published so that the Grammar Daily website can run. No licence is
+granted to copy, redistribute, resell or build other products from them without
+written permission. Using the website for your own study is welcome.
+
+Third-party material: the fonts in /fonts are covered by the SIL Open Font
+Licence 1.1 (see the licence files beside them).

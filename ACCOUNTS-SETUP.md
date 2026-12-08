@@ -1,0 +1,26 @@
+# Turning on accounts (sign-in and saved progress)
+
+The site already contains the sign-in code. It stays hidden until you give it a Supabase project. Supabase is a hosted database with sign-in built in; the free plan is enough to start.
+
+## What you do (about 20 minutes, once)
+
+1. **Make the project.** Go to supabase.com, sign in, choose New project, pick a name and a region near your learners, and save the database password somewhere safe.
+2. **Copy two values** from Project Settings, then API: the **Project URL** and the **anon public key**. Both are meant to be public. Never share the `service_role` key with anyone, including me.
+3. **Create the tables.** Open SQL Editor, choose New query, paste the whole of `supabase/setup.sql` from this repository, and press Run. It turns on row-level security, so each person can only reach their own rows.
+4. **Allow the site address.** Authentication, then URL Configuration. Site URL: `https://apex-legend-end.github.io/grammar-daily/`. Under Redirect URLs add `https://apex-legend-end.github.io/grammar-daily/app.html`. When you buy a domain, add its two addresses here as well.
+5. **Make the email show a code.** Authentication, then Emails (Templates). In both the "Confirm sign up" and "Magic Link" templates, make sure the message contains `{{ .Token }}`, for example: `Your Grammar Daily sign-in code is {{ .Token }}`. The app asks people to type this code, which works inside an installed iPhone app, where email links often do not.
+6. **Real email sending.** Supabase's built-in email service allows only a few emails an hour. Before you invite people, set up your own sender under Authentication, then SMTP Settings (Resend, Postmark or Brevo all have free plans).
+7. **Google sign-in (optional).** In Google Cloud Console, create a project, set up the OAuth consent screen (app name, your support email, links to the Privacy and Terms pages), then Credentials, Create OAuth client ID, type Web application. Add the authorised redirect URI shown in Supabase under Authentication, Providers, Google (it ends in `/auth/v1/callback`). Paste the client ID and secret into that Supabase page and switch Google on. Without this step, the Google button will not work, so set `"google": false` in `account-config.json` until it is done.
+8. **Send me** the Project URL and the anon public key. I put them into `scripts/account-config.json`, rebuild and push. The Sign in button then appears on the site, and the Privacy, Terms and storage pages change to describe accounts.
+
+## Safety settings worth turning on
+
+- Authentication, Attack Protection: turn on CAPTCHA (Cloudflare Turnstile is free) once real people use it.
+- Authentication, Sign In / Providers, Email: keep "Email OTP expiration" short (the default of one hour is fine) and the code length at 6.
+- Authentication, Sessions: leave refresh token rotation on (it is by default).
+
+## How it keeps people separate
+
+- Each person's progress is one row, tied to their account id. Row-level security means the database itself refuses to show or change any other row, even if someone edits the app in their browser.
+- The app also remembers on the device which account the saved progress belongs to. If someone else signs in on the same device, the earlier person's progress is not mixed into theirs, and signing out removes the progress from that device (it stays in the account).
+- Premium on an account is stored in a table that people can read but not write. Only the `redeem_code` function can switch it on, and it allows ten wrong guesses an hour.
