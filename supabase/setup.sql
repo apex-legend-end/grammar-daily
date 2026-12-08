@@ -46,16 +46,16 @@ revoke all on public.code_attempts from anon, authenticated;
 create index if not exists code_attempts_user_at on public.code_attempts (user_id, at);
 
 insert into public.access_codes (hash) values
-  ('1e1d44e12e5e92f5b729fd1aa02319eb9a7a9a02549ed3acc14e35cc4b0c57c9'),
-  ('5a6b40bd0bd3c31909b2ac93f4129a21c57c22ffaf1360e160b5250a6e2dd946'),
-  ('5d95d6967e6d9d4dc8026ef06c440c39ba6a1264d3f89008d4097ea9a72fccdd'),
-  ('739c694f40463bec6d6bb6f2854bce0f643c3f6bf8890680861c8572c67da9d2'),
-  ('74aafe4b0e36dc5d35c244ebb5fd2a2675bb50cc5e748e582d28f6809ebc952d'),
-  ('862fb79990ab58dee7333bdd49054cdaf6f3d487d5e9bb894f7c4d7ecb15f0c3'),
-  ('9cc7b87a4c7a2e959aa01f869a3f3b4a1daca1c5a69eaf69c2077426ad0d6ea0'),
-  ('c5276f4bfd8092fdf3702d18df5aa0339b96bc7b96badf45ca4e19ccb5277aa2'),
-  ('e0158e2ada57ac8f0109379eace1ab014de6e06cc853e5c9582ff7c742d176a9'),
-  ('ebbd017c8f9dc4e7a79a1f71d95613ae302bcdc5d561fab9e65cb0aa8b8e8fc8')
+  ('0966566fd4590046e0252bdbe7a4052ea7427b5af03e47fa358b1f0f049501d9'),
+  ('25caa1cc7e0622c30fe9235bc56a04cbe580f16d544eb7c86a8319c13f925380'),
+  ('29d03b7a267abbfbdfc243be34aa89dacc47021383a93ea03034079990e8c877'),
+  ('3c78a73c257ee7c1516dbac1d4b189ca22a7b30f23ea8179a884440d30794e65'),
+  ('66bd8a0e173663ee122d722e518bbd328cb290214cd56139962839aa4594210f'),
+  ('a1622bb90d6199b8a52b7cb5208f5bcb75dd41be8e0b88c31d522480d5ef4377'),
+  ('bb6960b64bb2d203d8432a5db372077f3820fb606e1a3dbcd58a76cfa463d121'),
+  ('f40abaf3c0f88f1ce8ce93c885d5b2d4da8ccd646538e3835272b25dacfc59bd'),
+  ('fa14185651ae3b30a799a575b6652b3e30274bb45b321e22d4335fafd3996641'),
+  ('fd47119689509d6c782b4911c27ccc7fe8f2629be7cf32166b90e28215e81301')
 on conflict do nothing;
 
 -- 4. Redeem a code: signed-in people only, at most 10 wrong guesses an hour, one account per code
